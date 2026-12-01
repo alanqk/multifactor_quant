@@ -14,10 +14,17 @@ def value_factor(
     fundamentals: pd.DataFrame,
     *,
     dimension: str = "ART",
+    market_cap: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Equal-weight CS ranks of E/P, B/P, S/P, EBITDA/EV (higher cheapness = better)."""
+    """Equal-weight CS ranks of E/P, B/P, S/P, EBITDA/EV (higher cheapness = better).
+
+    ``market_cap`` overrides the vendor market cap with a daily PIT market cap
+    panel (CRSP ``DlyCap``).  Without it the flow items are divided by the
+    quarter-end market cap that came with the statement, which lags by the
+    filing delay; with it, EV is rebuilt as market cap + ``netdebt``.
+    """
     tickers = list(close.columns)
-    dates = close.index
+    dates = pd.DatetimeIndex(close.index)
     fields = [
         "netinc",
         "equity",
@@ -25,12 +32,19 @@ def value_factor(
         "ebitda",
         "ev",
         "marketcap",
+        "netdebt",
         "pe",
         "pb",
         "ps",
         "evebitda",
     ]
     panel = asof_fundamental_panel(fundamentals, dates, tickers, fields, dimension=dimension)
+
+    if market_cap is not None:
+        mc = market_cap.reindex(index=dates, columns=tickers).astype("float64")
+        panel["marketcap"] = mc.where(mc > 0)
+        ev = mc.add(panel["netdebt"])
+        panel["ev"] = ev.where(ev > 0)
 
     # Prefer computing from statements + marketcap/ev (PIT via asof date).
     # Fallback to inverted valuation multiples if components missing.

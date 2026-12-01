@@ -18,19 +18,21 @@ def cs_zscore(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def industry_neutralize(raw: pd.DataFrame, sector: pd.Series | None) -> pd.DataFrame:
-    """Subtract cross-sectional sector mean (within date). If no sector, return raw."""
+    """Subtract cross-sectional sector mean (within date). If no sector, return raw.
+
+    Columns are grouped once and the means are broadcast, instead of looping over
+    dates: at 3k dates x 9k names the per-date Python loop dominated runtime.
+    """
     if sector is None:
         return raw
-    out = raw.copy()
-    # map columns to sector
     sec = sector.reindex(raw.columns)
-    for dt, row in raw.iterrows():
-        s = row.copy()
-        for name, grp in s.groupby(sec):
-            if name is None or (isinstance(name, float) and np.isnan(name)):
-                continue
-            s.loc[grp.index] = grp - grp.mean()
-        out.loc[dt] = s
+    mask = sec.notna()
+    if not mask.any():
+        return raw
+    sub = raw.loc[:, mask]
+    means = sub.T.groupby(sec[mask]).transform("mean").T
+    out = raw.copy()
+    out.loc[:, mask] = sub - means
     return out
 
 

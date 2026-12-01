@@ -39,6 +39,7 @@ def run_backtest(
     max_name_weight: float = 0.10,
     max_sector_weight: float = 0.35,
     min_names: int = 5,
+    n_names: int | None = None,
     cost_bps_one_way: float = 10.0,
     vol_target: float | None = None,
     drawdown_halt: float | None = -0.20,
@@ -67,6 +68,7 @@ def run_backtest(
             max_name_weight=max_name_weight,
             max_sector_weight=max_sector_weight,
             min_names=min_names,
+            n_names=n_names,
             sector=sector,
         )
         if w.empty:
@@ -113,10 +115,18 @@ def run_backtest(
         net = net.where(invest.shift(1).fillna(True), 0.0)
         equity = (1.0 + net).cumprod() * initial_capital
 
-    # equal-weight benchmark of universe
-    n_avail = tradable.astype(float)
-    n_avail = n_avail.where(n_avail > 0)
-    ew = returns.where(tradable).mean(axis=1).fillna(0.0)
+    # Equal-weight benchmark, rebalanced on the same month ends as the strategy.
+    # A daily equal-weight mean would add a rebalancing premium and let the most
+    # volatile micro caps dominate, which made the benchmark unreachable on a
+    # full-market panel (26% CAGR on a 2016-2025 US universe is not real).
+    bench_w = pd.DataFrame(np.nan, index=rebalance_days, columns=returns.columns)
+    for dt in rebalance_days:
+        members = tradable.loc[dt]
+        members = members[members.fillna(False)].index
+        if len(members):
+            bench_w.loc[dt, members] = 1.0 / len(members)
+    bench_w = bench_w.reindex(idx).ffill().fillna(0.0)
+    ew = (bench_w.shift(1).fillna(0.0) * returns.fillna(0.0)).sum(axis=1)
     bench_eq = (1.0 + ew).cumprod() * initial_capital
 
     # Rank IC: Spearman of score vs forward 21d return on rebalance days

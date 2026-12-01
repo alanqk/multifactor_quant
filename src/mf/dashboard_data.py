@@ -263,8 +263,14 @@ def build_dashboard_payload(
     weighting: str,
     max_name_weight: float | None = None,
     drawdown_halt: float | None = None,
+    max_rows_per_month: int | None = None,
 ) -> dict:
-    """Full Pages snapshot: equity, stats, holdings, factor ranks, tickers."""
+    """Full Pages snapshot: equity, stats, holdings, factor ranks, tickers.
+
+    ``max_rows_per_month`` caps the per-month holdings / rank detail.  Without it
+    a full-market book (hundreds of names x 120 months x 5 panels) produces a
+    snapshot in the hundreds of megabytes, which the Pages front end cannot load.
+    """
     names, exchanges, sectors = _reference_maps(tickers, sector)
     rebalance_days = _invested_month_ends(result.weights)
     panels = {"combined": score, **{key: factors[key] for key in FACTOR_KEYS if key in factors}}
@@ -290,11 +296,14 @@ def build_dashboard_payload(
             active = round(month_return - bench_return, 4)
 
         held = _weights_on(result.weights, dt)
+        if max_rows_per_month and len(held) > max_rows_per_month:
+            held = dict(sorted(held.items(), key=lambda kv: -kv[1])[:max_rows_per_month])
         date = _date_str(dt)
         hold_rows = _holding_rows(dt, held, panels, prices, sectors)
         holdings[date] = hold_rows
         for key in RANK_KEYS:
-            factor_ranks[key][date] = _rank_rows(dt, panels.get(key), held, sectors)
+            factor_ranks[key][date] = _rank_rows(
+                dt, panels.get(key), held, sectors, limit=max_rows_per_month)
 
         ic_val = _num(_at(result.ic, dt), 4) if result.ic is not None else None
         turnover = _num(_at(result.turnover, dt), 4)
@@ -471,7 +480,7 @@ def _holding_rows(dt, held, panels, prices, sectors) -> list[dict]:
     return rows
 
 
-def _rank_rows(dt, panel, held, sectors) -> list[dict]:
+def _rank_rows(dt, panel, held, sectors, limit: int | None = None) -> list[dict]:
     series = _row_at(panel, dt)
     if series is None:
         return []
@@ -479,8 +488,11 @@ def _rank_rows(dt, panel, held, sectors) -> list[dict]:
     if series.empty:
         return []
     ranks = series.rank(ascending=False, method="min")
+    ordered = series.sort_values(ascending=False)
+    if limit:
+        ordered = ordered.head(limit)
     rows = []
-    for symbol, score in series.sort_values(ascending=False).items():
+    for symbol, score in ordered.items():
         key = str(symbol)
         rows.append(
             {

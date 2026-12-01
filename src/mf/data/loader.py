@@ -8,16 +8,26 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from mf.data.compustat import load_quarterly
+from mf.data.crsp import DEFAULT_PARQUET as CRSP_PARQUET
+from mf.data.crsp import load_crsp
+from mf.data.link import attach_permno, build_ccm_link, build_cusip_link
+
 
 @dataclass
 class MarketData:
-    prices: pd.DataFrame          # long: date, ticker, open, high, low, close, volume, closeadj, ...
-    fundamentals: pd.DataFrame    # long SF1 ART/ARQ
+    prices: pd.DataFrame          # sharadar: long; crsp: wide true close (dashboard only)
+    fundamentals: pd.DataFrame    # long, sharadar-SF1-shaped whatever the source
     tickers: pd.DataFrame         # reference
-    close: pd.DataFrame           # wide closeadj (or close)
+    close: pd.DataFrame           # wide, split/dividend adjusted (factor input)
     volume: pd.DataFrame
     returns: pd.DataFrame
-    sector: pd.Series | None      # ticker -> sector
+    sector: pd.Series | None      # column name (ticker or permno) -> sector
+    market_cap: pd.DataFrame | None = None   # wide PIT market cap, if the source has one
+    benchmark: pd.DataFrame | None = None    # wide index returns (vwretd/ewretd/sprtrn), CRSP only
+    source: str = "sharadar"
+    start: pd.Timestamp | None = None        # first date to actually trade (warmup before it)
+    diagnostics: dict | None = None
 
 
 def _read_csv(path: Path) -> pd.DataFrame:
@@ -76,38 +86,287 @@ def asof_fundamental_panel(
 ) -> dict[str, pd.DataFrame]:
     """Point-in-time merge: on each date use latest fundamental with fund.date <= date.
 
-    Sharadar SF1 `date` is the availability / filing date — use it for PIT, not calendardate.
+    ``fund.date`` is the availability / filing date (Sharadar ``date`` = filing date,
+    Compustat ``rdq`` = report date), never the period end.
+
+    Implemented with one ``searchsorted`` per company instead of a ``reindex`` per
+    company *and* field, which matters at 9k names x 3k dates x 10 fields.
     """
-    if fundamentals.empty:
-        empty = {f: pd.DataFrame(index=dates, columns=tickers, dtype=float) for f in fields}
+    dates = pd.DatetimeIndex(dates).as_unit("ns")
+    tickers = list(tickers)
+    empty = {f: pd.DataFrame(np.nan, index=dates, columns=tickers, dtype=float)
+             for f in fields}
+    if fundamentals is None or fundamentals.empty or not len(tickers) or not len(dates):
         return empty
 
-    f = fundamentals.copy()
+    f = fundamentals
     if "dimension" in f.columns:
         f = f[f["dimension"] == dimension]
     f = f[f["ticker"].isin(tickers)].dropna(subset=["date"])
-    f = f.sort_values(["ticker", "date"])
+    present = [c for c in fields if c in f.columns]
+    if f.empty or not present:
+        return empty
+    if f.duplicated(["ticker", "date"]).any():
+        raise ValueError(
+            "duplicate (ticker, date) rows in fundamentals; PIT alignment is ambiguous"
+        )
+
+    f = f.sort_values(["ticker", "date"], kind="mergesort")
+    position = {t: i for i, t in enumerate(tickers)}
+    dn = dates.to_numpy()
+    mats = {c: np.full((len(dates), len(tickers)), np.nan) for c in present}
+
+    for t, g in f.groupby("ticker", sort=False):
+        pos = position.get(t)
+        if pos is None:
+            continue
+        avail = pd.DatetimeIndex(g["date"]).as_unit("ns").to_numpy()
+        idx = np.searchsorted(avail, dn, side="right") - 1
+        ok = idx >= 0
+        take = np.clip(idx, 0, len(avail) - 1)
+        vals = g[present].apply(pd.to_numeric, errors="coerce").to_numpy(dtype="float64")
+        for j, c in enumerate(present):
+            mats[c][:, pos] = np.where(ok, vals[take, j], np.nan)
 
     out: dict[str, pd.DataFrame] = {}
-    for field in fields:
-        if field not in f.columns:
-            out[field] = pd.DataFrame(index=dates, columns=tickers, dtype=float)
-            continue
-        wide_rows = []
-        # vectorized asof per ticker
-        panel = {}
-        for t, g in f.groupby("ticker"):
-            s = g.set_index("date")[field].sort_index()
-            # reindex asof onto research dates
-            aligned = s.reindex(dates, method="ffill")
-            # only forward-fill values whose fund date <= research date (reindex ffill does this
-            # when index is fund dates subset; ensure no future leak by masking)
-            # reindex(method='ffill') on dates only ffills from past fund dates — correct PIT
-            panel[t] = aligned
-        df = pd.DataFrame(panel, index=dates)
-        # ensure all tickers present
-        for t in tickers:
-            if t not in df.columns:
-                df[t] = np.nan
-        out[field] = df[tickers]
+    for c in fields:
+        out[c] = pd.DataFrame(mats[c], index=dates, columns=tickers) if c in mats else empty[c]
     return out
+
+
+# ------------------------------------------------------- CRSP + Compustat ---
+
+#: SIC divisions.  CRSP stamps ``SICCD`` on every daily row, so this is a PIT
+#: industry tag that needs no extra metadata file.
+_SIC_BINS = [0, 1000, 1500, 1800, 3000, 4000, 5000, 6000, 7000, 9000, 10000]
+_SIC_LABELS = [
+    "agriculture", "mining", "construction", "manufacturing_light",
+    "manufacturing_heavy", "transport_utilities", "trade", "finance",
+    "services", "public",
+]
+
+
+def sic_to_sector(sic: pd.Series) -> pd.Series:
+    """Four-digit SIC -> 10 coarse divisions (enough for industry neutralisation)."""
+    code = pd.to_numeric(sic, errors="coerce")
+    return pd.cut(code, bins=_SIC_BINS, labels=_SIC_LABELS, right=False).astype("object")
+
+
+#: Compustat ``gsector`` (2-digit GICS sector code) -> sector name.  GICS splits
+#: what SIC lumps together: semiconductors, software and hardware all sit in
+#: 45 Information Technology, while telecom/media sit in 50.
+GICS_SECTORS = {
+    "10": "energy",
+    "15": "materials",
+    "20": "industrials",
+    "25": "consumer_discretionary",
+    "30": "consumer_staples",
+    "35": "health_care",
+    "40": "financials",
+    "45": "information_technology",
+    "50": "communication_services",
+    "55": "utilities",
+    "60": "real_estate",
+}
+
+
+def gics_to_sector(code: pd.Series) -> pd.Series:
+    """Two-digit GICS sector code -> sector name (unknown codes stay NaN)."""
+    key = (code.astype("string").str.strip().str.replace(r"\.0$", "", regex=True))
+    return key.map(GICS_SECTORS).astype("object")
+
+
+def _ttm(frame: pd.DataFrame, cols: list[str], quarters: int = 4) -> pd.DataFrame:
+    """Trailing-twelve-month sums per company, indexed like ``frame``."""
+    roll = (
+        frame.groupby("gvkey")[cols]
+        .rolling(quarters, min_periods=quarters)
+        .sum()
+        .reset_index(level=0, drop=True)
+    )
+    return roll.add_suffix("_ttm")
+
+
+def _build_link(
+    fundamentals: pd.DataFrame,
+    *,
+    crsp_path: str | Path | None,
+    overlap_days: int,
+    source: str = "auto",
+    verbose: bool = False,
+):
+    """CCM link table when the export exists, CUSIP heuristic otherwise."""
+    src = str(source).lower()
+    if src not in ("auto", "ccm", "cusip"):
+        raise ValueError(f"unknown link_source: {source!r}")
+    if src in ("auto", "ccm"):
+        try:
+            return build_ccm_link(fundamentals, verbose=verbose)
+        except FileNotFoundError:
+            if src == "ccm":
+                raise
+            if verbose:
+                print("[loader] CCM link table not found; using CUSIP matching")
+    return build_cusip_link(
+        fundamentals,
+        parquet=crsp_path or CRSP_PARQUET,
+        min_overlap_days=overlap_days,
+    )
+
+
+def load_crsp_compustat(
+    crsp_path: str | Path | None = None,
+    compustat_path: str | Path | None = None,
+    *,
+    start: str | pd.Timestamp = "2016-01-01",
+    end: str | pd.Timestamp = "2025-12-31",
+    warmup_days: int = 550,
+    link_overlap_days: int = 30,
+    ttm_quarters: int = 4,
+    fallback_lag_days: int = 180,
+    sector_scheme: str = "gics",
+    link_source: str = "auto",
+    verbose: bool = False,
+) -> MarketData:
+    """CRSP daily prices + Compustat quarterly fundamentals, keyed on ``permno``.
+
+    Everything downstream sees the same ``MarketData`` contract as the Sharadar
+    loader: ``close`` is a split/dividend adjusted price panel (built by
+    compounding CRSP ``DlyRet``, because ``DlyPrc`` jumps on splits), and
+    ``fundamentals`` is a filing-date-indexed long frame with Sharadar field
+    names (``netinc``, ``equity``, ``revenue``, ``ebitda``, ``gp``, ``assets``,
+    ``ebit``, ``intexp``, ``marketcap``, ``netdebt``).
+
+    Flow items are TTM sums; stock items are period-end values.  ``start`` is the
+    first tradeable date — earlier rows exist only to warm up the 12-month
+    windows, so slice the panels on ``MarketData.start`` before backtesting.
+
+    ``sector_scheme`` picks the industry tag used for the sector cap and the
+    industry-neutral low-vol factor: ``gics`` (Compustat ``gsector``, 11 sectors)
+    or ``division`` (10 SIC divisions from CRSP ``SICCD``).
+
+    ``link_source`` selects the gvkey -> permno bridge: ``auto`` (CCM export if
+    present, otherwise the CUSIP heuristic), ``ccm`` (require the CCM table) or
+    ``cusip`` (force the heuristic).
+    """
+    start_ts = pd.Timestamp(start)
+    panel = load_crsp(
+        crsp_path,
+        start=start_ts - pd.Timedelta(days=warmup_days),
+        end=pd.Timestamp(end),
+        min_price=0.0,
+        min_adv_usd=0.0,
+        verbose=verbose,
+    )
+    returns = panel.returns
+    prices = panel.prices
+
+    adj = (1.0 + returns.fillna(0.0)).cumprod().mul(100.0)
+    adj = adj.where(prices.notna() | returns.notna())
+
+    q = load_quarterly(compustat_path)
+    link = _build_link(
+        q,
+        crsp_path=crsp_path,
+        overlap_days=link_overlap_days,
+        source=link_source,
+        verbose=verbose,
+    )
+    f = attach_permno(q, link.pairs)
+    f = f[f["permno"].notna()].copy()
+    f["permno"] = f["permno"].astype("int64")
+    f = f.sort_values(["gvkey", "datadate"], kind="mergesort")
+
+    f["gp_q"] = f["saleq"] - f["cogsq"]
+    flows = ["niq", "saleq", "cogsq", "oibdpq", "oiadpq", "gp_q"]
+    if "xintq" in f.columns:
+        flows.append("xintq")
+    f = pd.concat([f, _ttm(f, flows, ttm_quarters)], axis=1)
+
+    # availability: report date, but never before the period end it describes
+    avail = f["rdq"].where(f["rdq"] >= f["datadate"])
+    avail = avail.fillna(f["datadate"] + pd.Timedelta(days=fallback_lag_days))
+
+    fundamentals = pd.DataFrame({
+        "ticker": f["permno"],
+        "date": avail,
+        "dimension": "ART",
+        "netinc": f["niq_ttm"],
+        "revenue": f["saleq_ttm"],
+        "ebitda": f["oibdpq_ttm"],
+        "gp": f["gp_q_ttm"],
+        "ebit": f["oiadpq_ttm"],
+        "intexp": f["xintq_ttm"] if "xintq_ttm" in f.columns else np.nan,
+        "assets": f["atq"],
+        "equity": f["ceqq"],
+        "netdebt": f["ltq"].fillna(0.0) - f["cheq"].fillna(0.0),
+        "leverage": f["ltq"] / f["atq"],
+        # gross debt (long-term + current) so a missing interest line can be
+        # told apart from "no debt at all" when scoring interest coverage
+        "debt": ((f["dlttq"].fillna(0.0) + f["dlcq"].fillna(0.0))
+                 if {"dlttq", "dlcq"} <= set(f.columns) else np.nan),
+        "marketcap": f["mkvaltq"],
+    })
+    fundamentals = fundamentals[fundamentals["date"].notna()]
+    # a 10-K and its Q4 usually share one report date; keep the later period
+    fundamentals = (fundamentals.drop_duplicates(["ticker", "date"], keep="last")
+                    .reset_index(drop=True))
+
+    meta = panel.meta.set_index("PERMNO")
+    sector = sic_to_sector(meta["siccd"])
+    sector.index = sector.index.astype("int64")
+    gics_share = 0.0
+    if sector_scheme == "gics":
+        # Compustat stamps gsector on each quarterly row; use the latest code per
+        # permno (a classification, not a time series) and fall back to the SIC
+        # division for names Compustat never tagged.
+        gics = (f.dropna(subset=["gsector"]).sort_values("datadate")
+                .groupby("permno")["gsector"].last())
+        gics = gics_to_sector(gics)
+        gics.index = gics.index.astype("int64")
+        tag = gics.reindex(sector.index)
+        gics_share = float(tag.notna().mean()) if len(tag) else 0.0
+        sector = tag.combine_first(sector)
+    elif sector_scheme != "division":
+        raise ValueError(f"unknown sector_scheme: {sector_scheme!r}")
+    sector = sector.reindex(pd.Index(adj.columns))
+
+    # the dashboard keys everything on the column label (permno), so show the
+    # last known ticker as the display name instead of a bare number
+    tickers = pd.DataFrame({
+        "ticker": meta.index.astype("int64").astype(str),
+        "name": meta["ticker"].astype("string").fillna(""),
+        "exch": meta["exch"].astype("string").fillna(""),
+    }).reset_index(drop=True)
+
+    diagnostics = {
+        "days": int(adj.shape[0]),
+        "permnos": int(adj.shape[1]),
+        "fund_rows": int(len(fundamentals)),
+        "fund_permnos": int(fundamentals["ticker"].nunique()),
+        "link": link.diagnostics,
+        "warmup_start": str(adj.index.min().date()) if len(adj) else None,
+        "sector_scheme": sector_scheme,
+        "sector_coverage": float(sector.notna().mean()) if len(sector) else 0.0,
+        "sector_gics_share": gics_share,
+        "sectors": int(sector.nunique()) if len(sector) else 0,
+    }
+    if verbose:
+        print(f"[loader] {adj.shape[0]} days x {adj.shape[1]} permnos, "
+              f"{len(fundamentals):,} PIT fundamental rows, "
+              f"{diagnostics['fund_permnos']:,} linked permnos")
+
+    return MarketData(
+        prices=prices,
+        fundamentals=fundamentals,
+        tickers=tickers,
+        close=adj,
+        volume=panel.volume,
+        returns=returns,
+        sector=sector,
+        market_cap=panel.market_cap,
+        benchmark=panel.benchmark,
+        source="crsp",
+        start=start_ts,
+        diagnostics=diagnostics,
+    )
