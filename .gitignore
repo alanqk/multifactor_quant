@@ -15,3 +15,10 @@ reports/equity_curve.png
 *.parquet
 .env
 .env.*
+
+# local-only experiment outputs (superseded iterations of the curated reports/)
+reports/crsp*/
+
+# scratch and local tooling
+.tmp/
+.idea/
