@@ -50,12 +50,12 @@ WEIGHTS = {
 }
 
 LEVELS = {
-    1: {"label": "低风险", "exposure_cap": 1.00, "note": "按原规则满仓"},
-    2: {"label": "正常", "exposure_cap": 0.90, "note": "正常暴露"},
-    3: {"label": "偏紧", "exposure_cap": 0.75, "note": "暴露约 70%–80%"},
-    4: {"label": "压力", "exposure_cap": 0.55, "note": "暴露约 50%–60%，不加激进仓"},
-    5: {"label": "高风险", "exposure_cap": 0.25, "note": "暴露约 20%–30%，偏防守"},
-    6: {"label": "极端", "exposure_cap": 0.00, "note": "近乎空仓"},
+    1: {"label": "低风险", "action": "满仓", "exposure_cap": 1.00, "note": "按原规则满仓"},
+    2: {"label": "正常", "action": "维持九成暴露", "exposure_cap": 0.90, "note": "正常暴露（约 90%）"},
+    3: {"label": "偏紧", "action": "降至七成半", "exposure_cap": 0.75, "note": "暴露约 70%–80%"},
+    4: {"label": "压力", "action": "降至五成半", "exposure_cap": 0.55, "note": "暴露约 50%–60%，不加激进仓"},
+    5: {"label": "高风险", "action": "减仓至 25% 以下", "exposure_cap": 0.25, "note": "暴露约 20%–30%，偏防守"},
+    6: {"label": "极端", "action": "清仓，暴露归零", "exposure_cap": 0.00, "note": "清仓，等价格确认拐头再分批加回"},
 }
 
 if abs(sum(WEIGHTS.values()) - 1.0) > 1e-9:
@@ -81,11 +81,70 @@ def attach_market_regime(payload: dict, sep_csv: Path, vix_csv: Path | None = No
     return payload
 
 
+def attach_market_regime_from_crsp(
+    payload: dict,
+    benchmark: pd.DataFrame,
+    close: pd.DataFrame,
+    vix_csv: Path | None = None,
+    max_breadth_names: int = 1200,
+    history_years: int | None = 5,
+) -> dict:
+    """Regime from CRSP: S&P 500 total return + broad breadth.
+
+    Used when the local CRSP panel exists (``data/processed/crsp_dsf.parquet``).
+    Breadth is computed on the ``max_breadth_names`` longest-listed names so the
+    rolling average stays cheap; the deployed GitHub Pages build has no CRSP file
+    and falls back to :func:`attach_market_regime` with the DJIA-30 sample.
+
+    The level is decided on the full benchmark history (a 200-day MA and a
+    trailing-year percentile all warm up), but ``history`` keeps only the last
+    ``history_years`` years so the dashboard chart is not spread over decades.
+    Pass ``None`` to keep every observation.
+    """
+    if benchmark is None or benchmark.empty:
+        raise SystemExit("CRSP benchmark is empty")
+    if "sprtrn" not in benchmark:
+        raise SystemExit("CRSP benchmark is missing sprtrn")
+    sprtrn = pd.to_numeric(benchmark["sprtrn"], errors="coerce").dropna().sort_index()
+    if sprtrn.empty:
+        raise SystemExit("CRSP benchmark has no sprtrn observations")
+    if close is None or close.empty:
+        raise SystemExit("CRSP price panel is empty")
+    index = (1.0 + sprtrn).cumprod()
+    base = float(index.iloc[0])
+    if base <= 0:
+        raise SystemExit("CRSP benchmark sprtrn starts below -100%")
+    index = index / base
+    wide = close.copy()
+    wide.index = pd.to_datetime(wide.index)
+    wide = wide.sort_index()
+    if wide.shape[1] > max_breadth_names:
+        keep = wide.notna().sum().sort_values(ascending=False).head(max_breadth_names).index
+        wide = wide[keep]
+    wide = wide.reindex(index=index.index)
+    vix = _load_vix(vix_csv) if vix_csv is not None else None
+    vix_mode = "cboe" if vix is not None and not vix.dropna().empty else "realized_vol_spike_proxy"
+    regime = build_regime(
+        index, wide, vix if vix_mode == "cboe" else None, vix_mode,
+        proxy=f"标普500 全收益（CRSP sprtrn）+ {wide.shape[1]} 只广度样本",
+    )
+    if history_years:
+        cutoff = (
+            pd.Timestamp(regime["as_of"]) - pd.DateOffset(years=int(history_years))
+        ).strftime("%Y-%m-%d")
+        regime["history"] = [row for row in regime["history"] if row["date"] >= cutoff]
+        regime["history_years"] = int(history_years)
+    payload["market_regime"] = regime
+    return payload
+
+
 def build_regime(
     index: pd.Series,
     wide: pd.DataFrame,
     vix: pd.Series | None,
     vix_mode: str,
+    proxy: str = "DJIA-30 等权 closeadj",
+    background: list[dict] | None = None,
 ) -> dict:
     index = pd.to_numeric(index, errors="coerce").dropna().astype(float).sort_index()
     rets = index.pct_change()
@@ -143,23 +202,26 @@ def build_regime(
         "as_of": latest["date"],
         "level": level,
         "label": spec["label"],
+        "action": spec["action"],
         "score": latest["score"],
         "exposure_cap": spec["exposure_cap"],
-        "proxy": "DJIA-30 等权 closeadj",
+        "proxy": proxy,
         "vix_source": vix_mode,
         "dwell_days": DWELL_DAYS,
         "exit_gap": EXIT_GAP,
         "weights": WEIGHTS,
         "levels": [
-            {"level": key, "label": value["label"], "exposure_cap": value["exposure_cap"], "note": value["note"]}
+            {"level": key, "label": value["label"], "action": value["action"],
+             "exposure_cap": value["exposure_cap"], "note": value["note"]}
             for key, value in LEVELS.items()
         ],
         "drivers": latest_drivers,
+        "background": background or [],
         "flags": _flags(latest_drivers),
         "history": history,
         "note": (
-            "全市场风险档，不是个股打分。exposure_cap 留给以后把目标仓位按档缩放；"
-            "这次不改已经算好的回测净值。升档需要连续 2 个交易日，降档还要分数退出 0.06。"
+            "价格确认型风控：档位只由价格/波动/广度等实时指标决定，非价格的背景层只做提示，"
+            "不单独拉警报。L5 减仓至 25% 以下，L6 清仓。升档需连续 2 个交易日，降档还要分数退出 0.06（减仓快、加仓慢）。"
         ),
     }
 

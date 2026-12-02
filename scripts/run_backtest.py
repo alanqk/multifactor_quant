@@ -21,7 +21,10 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from mf.backtest.engine import run_backtest  # noqa: E402
 from mf.dashboard_data import build_dashboard_payload, write_snapshots  # noqa: E402
-from mf.regime import attach_market_regime  # noqa: E402
+from mf.regime import (  # noqa: E402
+    attach_market_regime,
+    attach_market_regime_from_crsp,
+)
 from mf.data.loader import (  # noqa: E402
     latest_sector,
     load_crsp_compustat,
@@ -430,8 +433,13 @@ def main(argv: list[str] | None = None) -> None:
             drawdown_halt=rcfg.get("drawdown_halt"),
             max_rows_per_month=cfg["backtest"].get("dashboard_rows_per_month"),
         )
-        attach_market_regime(
-            payload, ROOT / "data" / "raw" / "SEP.csv", ROOT / "data" / "market" / "VIX.csv")
+        if md.benchmark is not None and not md.benchmark.empty:
+            # local CRSP run: full-history S&P 500 total return + broad breadth
+            attach_market_regime_from_crsp(
+                payload, md.benchmark, md.close, ROOT / "data" / "market" / "VIX.csv")
+        else:
+            attach_market_regime(
+                payload, ROOT / "data" / "raw" / "SEP.csv", ROOT / "data" / "market" / "VIX.csv")
         written = write_snapshots(payload, ROOT)
         for path in written:
             print(f"Wrote {path.relative_to(ROOT)}")
