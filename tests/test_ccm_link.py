@@ -24,7 +24,9 @@ def test_linkenddt_e_is_open_ended(tmp_path):
     row = pairs.iloc[0]
     assert row["permno"] == 14593
     assert row["valid_from"] == pd.Timestamp("1980-12-12")
-    assert row["valid_to"] == pd.Timestamp("9999-12-31")
+    # open-ended: any far-future sentinel inside datetime64[ns] is fine, the exact
+    # value is an implementation detail (9999-12-31 would overflow)
+    assert row["valid_to"] > pd.Timestamp("2100-01-01")
     assert row["confidence"] == "high"
     assert row["match"] == "ccm"
 
@@ -39,7 +41,7 @@ def test_rows_without_permno_and_secondary_types_are_dropped(tmp_path):
 
     assert pairs["permno"].tolist() == [10001]
     assert pairs["confidence"].tolist() == ["medium"]      # LU, not LC
-    assert pairs["valid_to"].iloc[0] == pd.Timestamp("9999-12-31")
+    assert pairs["valid_to"].iloc[0] > pd.Timestamp("2100-01-01")
 
 
 def test_lc_p_wins_when_the_same_interval_appears_twice(tmp_path):

@@ -336,8 +336,11 @@ DEFAULT_CCM_RAW = Path("data/raw/crsp_a_ccm")
 #: fields (address, business description, ...) that only inflate the read
 _CCM_COLUMNS = ["gvkey", "LINKPRIM", "LINKTYPE", "LPERMNO", "LINKDT", "LINKENDDT"]
 
-#: ``LINKENDDT`` stores the literal ``E`` when the link is still in effect
-_OPEN_ENDED = "9999-12-31"
+#: ``LINKENDDT`` stores the literal ``E`` when the link is still in effect.
+#: The sentinel has to stay inside the ``datetime64[ns]`` range (which stops at
+#: 2262-04-11); ``9999-12-31`` overflows, and pandas silently coerces it to NaT
+#: on parse and then raises ``OverflowError`` when it is written back.
+_OPEN_ENDED = "2262-04-11"
 
 
 def _find_ccm_raw(raw_dir: str | Path | None = None) -> Path:
@@ -364,7 +367,8 @@ def load_ccm_link(
     Three quirks of the WRDS export are handled here:
 
     * ``LINKENDDT`` is the literal string ``E`` for an open-ended link, so it is
-      turned into ``9999-12-31`` before any interval comparison;
+      turned into the sentinel ``2262-04-11`` (the last date representable in
+      ``datetime64[ns]``) before any interval comparison;
     * ~60% of the rows have no ``LPERMNO`` (``NR`` / ``NU`` types: companies CRSP
       never covered, mostly non-US and non-listed issuers) and must go;
     * ``LU`` links (not only ``LC``) are needed: Apple's primary link is ``LU``,
