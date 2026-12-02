@@ -66,6 +66,7 @@ class CRSPPanel:
     adv_usd: pd.DataFrame
     benchmark: pd.DataFrame
     delisting: pd.DataFrame
+    siccd: pd.DataFrame = field(default_factory=pd.DataFrame)  # wide PIT SIC panel
     meta: pd.DataFrame = field(default_factory=pd.DataFrame)
 
     @property
@@ -191,6 +192,9 @@ def load_crsp(
     volume = wide("DlyVol").reindex(index=returns.index)
     shares = wide("ShrOut").reindex(index=returns.index)
     market_cap = wide("DlyCap").reindex(index=returns.index)
+    # SICCD is stamped per daily row: keep the full time series (forward-filled)
+    # so industry classification is point-in-time rather than a single header tag.
+    siccd = wide("SICCD").reindex(index=returns.index).ffill()
 
     # 20-day average dollar volume, shifted so today's value uses past data only
     dollar_vol = (prices * volume).astype("float32")
@@ -234,6 +238,7 @@ def load_crsp(
         adv_usd=adv,
         benchmark=bench,
         delisting=last,
+        siccd=siccd,
         meta=meta,
     )
 

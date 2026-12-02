@@ -11,6 +11,7 @@ import pandas as pd
 from mf.data.compustat import load_quarterly
 from mf.data.crsp import DEFAULT_PARQUET as CRSP_PARQUET
 from mf.data.crsp import load_crsp
+from mf.data.industry import map_sic, sic_to_division, sic_to_ff48
 from mf.data.link import attach_permno, build_ccm_link, build_cusip_link
 
 
@@ -22,7 +23,7 @@ class MarketData:
     close: pd.DataFrame           # wide, split/dividend adjusted (factor input)
     volume: pd.DataFrame
     returns: pd.DataFrame
-    sector: pd.Series | None      # column name (ticker or permno) -> sector
+    sector: pd.DataFrame | pd.Series | None  # PIT panel (date x name) or static Series
     market_cap: pd.DataFrame | None = None   # wide PIT market cap, if the source has one
     benchmark: pd.DataFrame | None = None    # wide index returns (vwretd/ewretd/sprtrn), CRSP only
     source: str = "sharadar"
@@ -136,20 +137,9 @@ def asof_fundamental_panel(
 
 # ------------------------------------------------------- CRSP + Compustat ---
 
-#: SIC divisions.  CRSP stamps ``SICCD`` on every daily row, so this is a PIT
-#: industry tag that needs no extra metadata file.
-_SIC_BINS = [0, 1000, 1500, 1800, 3000, 4000, 5000, 6000, 7000, 9000, 10000]
-_SIC_LABELS = [
-    "agriculture", "mining", "construction", "manufacturing_light",
-    "manufacturing_heavy", "transport_utilities", "trade", "finance",
-    "services", "public",
-]
-
-
-def sic_to_sector(sic: pd.Series) -> pd.Series:
-    """Four-digit SIC -> 10 coarse divisions (enough for industry neutralisation)."""
-    code = pd.to_numeric(sic, errors="coerce")
-    return pd.cut(code, bins=_SIC_BINS, labels=_SIC_LABELS, right=False).astype("object")
+def sic_to_sector(sic):
+    """Four-digit SIC -> 10 coarse divisions (back-compat alias for the old name)."""
+    return sic_to_division(sic)
 
 
 #: Compustat ``gsector`` (2-digit GICS sector code) -> sector name.  GICS splits
@@ -174,6 +164,34 @@ def gics_to_sector(code: pd.Series) -> pd.Series:
     """Two-digit GICS sector code -> sector name (unknown codes stay NaN)."""
     key = (code.astype("string").str.strip().str.replace(r"\.0$", "", regex=True))
     return key.map(GICS_SECTORS).astype("object")
+
+
+def sector_at(sector, dt: pd.Timestamp) -> pd.Series | None:
+    """Sector labels as of ``dt`` for either a PIT panel or a static Series.
+
+    A DataFrame is treated as a date-indexed panel (already forward-filled), so
+    ``sector_at(sector, dt)`` returns the latest known classification on or
+    before ``dt``.  A Series is a static mapping returned unchanged.
+    """
+    if sector is None:
+        return None
+    if isinstance(sector, pd.DataFrame):
+        if dt in sector.index:
+            return sector.loc[dt]
+        prior = sector.loc[:dt]
+        if prior.empty:
+            return None
+        return prior.iloc[-1]
+    return sector
+
+
+def latest_sector(sector) -> pd.Series | None:
+    """Static per-name sector labels (the last row of a panel) for display only."""
+    if sector is None:
+        return None
+    if isinstance(sector, pd.DataFrame):
+        return sector.iloc[-1] if len(sector) else None
+    return sector
 
 
 def _ttm(frame: pd.DataFrame, cols: list[str], quarters: int = 4) -> pd.DataFrame:
@@ -242,8 +260,10 @@ def load_crsp_compustat(
     windows, so slice the panels on ``MarketData.start`` before backtesting.
 
     ``sector_scheme`` picks the industry tag used for the sector cap and the
-    industry-neutral low-vol factor: ``gics`` (Compustat ``gsector``, 11 sectors)
-    or ``division`` (10 SIC divisions from CRSP ``SICCD``).
+    industry-neutral low-vol factor.  ``division`` (10 SIC divisions) and
+    ``ff48`` (Fama-French 48 industries) are built from the daily CRSP ``SICCD``
+    panel and are point-in-time.  ``gics`` (Compustat ``gsector``, 11 sectors)
+    uses the *latest* code per name and is NOT point-in-time.
 
     ``link_source`` selects the gvkey -> permno bridge: ``auto`` (CCM export if
     present, otherwise the CUSIP heuristic), ``ccm`` (require the CCM table) or
@@ -313,23 +333,30 @@ def load_crsp_compustat(
                     .reset_index(drop=True))
 
     meta = panel.meta.set_index("PERMNO")
-    sector = sic_to_sector(meta["siccd"])
-    sector.index = sector.index.astype("int64")
+    meta.index = meta.index.astype("int64")
     gics_share = 0.0
-    if sector_scheme == "gics":
+    sector_pit = False
+    if sector_scheme in ("division", "ff48"):
+        # Point-in-time: map the full daily SICCD panel (already forward-filled),
+        # so each date sees the industry the name carried *then*, not today's tag.
+        sector = map_sic(panel.siccd, sector_scheme)
+        sector = sector.reindex(columns=adj.columns)
+        sector_pit = True
+    elif sector_scheme == "gics":
         # Compustat stamps gsector on each quarterly row; use the latest code per
-        # permno (a classification, not a time series) and fall back to the SIC
-        # division for names Compustat never tagged.
+        # permno (a *current* classification, not a time series) and fall back to
+        # the SIC division for names Compustat never tagged.  NOT point-in-time.
+        base = sic_to_division(meta["siccd"])
         gics = (f.dropna(subset=["gsector"]).sort_values("datadate")
                 .groupby("permno")["gsector"].last())
         gics = gics_to_sector(gics)
         gics.index = gics.index.astype("int64")
-        tag = gics.reindex(sector.index)
+        tag = gics.reindex(base.index)
         gics_share = float(tag.notna().mean()) if len(tag) else 0.0
-        sector = tag.combine_first(sector)
-    elif sector_scheme != "division":
+        sector = tag.combine_first(base)
+        sector = sector.reindex(pd.Index(adj.columns))
+    else:
         raise ValueError(f"unknown sector_scheme: {sector_scheme!r}")
-    sector = sector.reindex(pd.Index(adj.columns))
 
     # the dashboard keys everything on the column label (permno), so show the
     # last known ticker as the display name instead of a bare number
@@ -339,6 +366,12 @@ def load_crsp_compustat(
         "exch": meta["exch"].astype("string").fillna(""),
     }).reset_index(drop=True)
 
+    if isinstance(sector, pd.DataFrame):
+        n_sectors = int(pd.Series(sector.to_numpy(dtype=object).ravel()).nunique(dropna=True))
+        cov = float(sector.notna().to_numpy().mean())
+    else:
+        n_sectors = int(sector.nunique(dropna=True))
+        cov = float(sector.notna().mean())
     diagnostics = {
         "days": int(adj.shape[0]),
         "permnos": int(adj.shape[1]),
@@ -347,9 +380,10 @@ def load_crsp_compustat(
         "link": link.diagnostics,
         "warmup_start": str(adj.index.min().date()) if len(adj) else None,
         "sector_scheme": sector_scheme,
-        "sector_coverage": float(sector.notna().mean()) if len(sector) else 0.0,
+        "sector_pit": sector_pit,
+        "sector_coverage": cov,
         "sector_gics_share": gics_share,
-        "sectors": int(sector.nunique()) if len(sector) else 0,
+        "sectors": n_sectors,
     }
     if verbose:
         print(f"[loader] {adj.shape[0]} days x {adj.shape[1]} permnos, "

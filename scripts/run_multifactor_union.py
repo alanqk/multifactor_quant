@@ -72,6 +72,9 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--n-composite", type=int, default=30)
     p.add_argument("--cost-bps", type=float, default=10.0)
     p.add_argument("--link", default="ccm", choices=["auto", "ccm", "cusip"])
+    p.add_argument("--sector-mode", default="pit", choices=["pit", "static"],
+                   help="pit = time-varying FF48 (default); static = each name's latest "
+                        "FF48 label applied to every date (isolates the PIT effect)")
     p.add_argument("--out", default="reports/long30_union")
     args = p.parse_args(argv)
 
@@ -85,7 +88,7 @@ def main(argv: list[str] | None = None) -> None:
         crsp_path=ROOT / "data/processed/crsp_dsf.parquet",
         compustat_path=ROOT / "data/processed/compq.parquet",
         start=args.start, end=args.end, warmup_days=550,
-        sector_scheme="gics", link_source=args.link, verbose=True)
+        sector_scheme="ff48", link_source=args.link, verbose=True)
     returns = md.returns
     dates = returns.index
     tradable = liquidity_price_mask(md.prices, md.volume, min_price=5.0,
@@ -95,10 +98,14 @@ def main(argv: list[str] | None = None) -> None:
     universe = build_universe(tradable, md.market_cap, signal_dates, args.universe_size)
 
     me = signal_dates
+    sector_lv = md.sector
+    if args.sector_mode == "static" and isinstance(sector_lv, pd.DataFrame):
+        # collapse the PIT panel to each name's latest known label (old behaviour)
+        sector_lv = sector_lv.ffill().iloc[-1]
     scores = {
         "momentum": momentum_12_1(md.close, lookback=252, skip=21).reindex(me),
         "low_vol": low_vol_factor(returns, lookback=250, zombie_zero_frac=0.5,
-                                  sector=md.sector, industry_neutral=True).reindex(me),
+                                  sector=sector_lv, industry_neutral=True).reindex(me),
         "value": value_factor(md.close.reindex(me), md.fundamentals, dimension="ART",
                               market_cap=md.market_cap.reindex(me)).reindex(me),
         "quality": quality_factor_pit(md.fundamentals, me, md.close.columns,
@@ -232,6 +239,8 @@ def main(argv: list[str] | None = None) -> None:
         "加权": "组合内等权 / 组合内按市值加权，只做多",
         "成本": f"单边 {args.cost_bps:.0f} bps",
         "基准": "SPY 与 1 个月期国债",
+        "行业": "FF48，" + ("PIT 逐日 SICCD" if args.sector_mode == "pit"
+                            else "静态最新 SICCD（隔离 PIT 效应用）"),
     }
     xlsx = out / "多因子回测_并集vs总分.xlsx"
     write_excel(xlsx, returns_table, nav_table, score_table, notes)

@@ -130,7 +130,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--min-price", type=float, default=5.0)
     p.add_argument("--min-adv", type=float, default=1_000_000.0)
     p.add_argument("--min-history", type=int, default=252)
-    p.add_argument("--sector-scheme", default="gics", choices=["gics", "division"])
+    p.add_argument("--sector-scheme", default="ff48", choices=["gics", "division", "ff48"])
     p.add_argument("--link", default="ccm", choices=["auto", "ccm", "cusip"])
     p.add_argument("--out", default="reports/factor_buckets")
     args = p.parse_args(argv)

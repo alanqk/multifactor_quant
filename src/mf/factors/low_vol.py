@@ -13,7 +13,7 @@ def low_vol_factor(
     *,
     lookback: int = 250,
     zombie_zero_frac: float = 0.50,
-    sector: pd.Series | None = None,
+    sector: pd.Series | pd.DataFrame | None = None,
     industry_neutral: bool = True,
 ) -> pd.DataFrame:
     """Lower realized vol = more attractive after industry neutralization."""

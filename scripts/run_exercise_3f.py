@@ -283,7 +283,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--min-price", type=float, default=5.0)
     parser.add_argument("--min-adv", type=float, default=1_000_000.0)
     parser.add_argument("--min-history", type=int, default=252)
-    parser.add_argument("--sector-scheme", default="gics", choices=["gics", "division"])
+    parser.add_argument("--sector-scheme", default="ff48", choices=["gics", "division", "ff48"])
     parser.add_argument("--link", default="ccm", choices=["auto", "ccm", "cusip"])
     parser.add_argument("--rf-file", default="",
                         help="exercise workbook with the SPY / T-bill sheet (auto-detected)")

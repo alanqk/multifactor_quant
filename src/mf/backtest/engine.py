@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from mf.data.loader import sector_at
 from mf.portfolio.weights import scores_to_weights
 from mf.risk.constraints import apply_costs, drawdown_halt_mask, vol_target_scaler
 
@@ -33,7 +34,7 @@ def run_backtest(
     returns: pd.DataFrame,
     tradable: pd.DataFrame,
     *,
-    sector: pd.Series | None = None,
+    sector: pd.Series | pd.DataFrame | None = None,
     long_pct: float = 0.30,
     weighting: str = "equal",
     max_name_weight: float = 0.10,
@@ -69,7 +70,7 @@ def run_backtest(
             max_sector_weight=max_sector_weight,
             min_names=min_names,
             n_names=n_names,
-            sector=sector,
+            sector=sector_at(sector, dt),
         )
         if w.empty:
             continue

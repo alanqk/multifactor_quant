@@ -88,7 +88,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--min-history", type=int, default=252)
     p.add_argument("--min-coverage", type=float, default=1.0,
                    help="share of factor weight a name must have to be ranked")
-    p.add_argument("--sector-scheme", default="gics", choices=["gics", "division"])
+    p.add_argument("--sector-scheme", default="ff48", choices=["gics", "division", "ff48"])
     p.add_argument("--link", default="ccm", choices=["auto", "ccm", "cusip"])
     p.add_argument("--out", default="reports/long30")
     args = p.parse_args(argv)

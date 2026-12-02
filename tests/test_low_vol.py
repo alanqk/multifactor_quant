@@ -149,3 +149,36 @@ def test_short_lookback_is_rejected_by_min_periods():
     """min_periods=max(60, lookback//2) breaks for lookback < 120."""
     with pytest.raises(ValueError, match="min_periods"):
         low_vol_factor(toy_returns(), lookback=20)
+
+
+def test_industry_neutralize_pit_panel_demeans_within_each_date():
+    """A PIT sector panel must demean each date against that date's peers."""
+    raw = pd.DataFrame(
+        {"A": [1.0, 1.0, 1.0], "B": [3.0, 3.0, 3.0], "C": [10.0, 10.0, 10.0]},
+        index=[0, 1, 2],
+    )
+    # day 0: A,B in T1; C in T2.  day 1+: A moves to T2.
+    sector = pd.DataFrame(
+        {"A": ["T1", "T2", "T2"], "B": ["T1", "T1", "T1"], "C": ["T2", "T2", "T2"]},
+        index=[0, 1, 2],
+    )
+    out = industry_neutralize(raw, sector)
+
+    # day 0: T1 mean (1+3)/2 = 2 -> A -1, B +1; T2 solo C -> 0
+    assert out["A"].iloc[0] == pytest.approx(-1.0)
+    assert out["B"].iloc[0] == pytest.approx(1.0)
+    assert out["C"].iloc[0] == pytest.approx(0.0)
+
+    # day 1: A joined T2. T1 solo B -> 0; T2 mean (1+10)/2 = 5.5 -> A -4.5, C +4.5
+    assert out["A"].iloc[1] == pytest.approx(-4.5)
+    assert out["B"].iloc[1] == pytest.approx(0.0)
+    assert out["C"].iloc[1] == pytest.approx(4.5)
+
+
+def test_industry_neutralize_pit_panel_leaves_unclassified_names_untouched():
+    raw = pd.DataFrame({"A": [1.0], "B": [3.0], "C": [10.0]}, index=[0])
+    sector = pd.DataFrame({"A": ["T1"], "B": ["T1"], "C": [np.nan]}, index=[0])
+    out = industry_neutralize(raw, sector)
+    assert out["A"].iloc[0] == pytest.approx(-1.0)
+    assert out["B"].iloc[0] == pytest.approx(1.0)
+    assert out["C"].iloc[0] == pytest.approx(10.0)

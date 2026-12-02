@@ -55,7 +55,7 @@ universe:
   min_price: 5.0
   min_adv_usd: 1_000_000      # 20d dollar volume
   min_history_days: 252
-  sector_scheme: division     # division = 10 SIC divisions (baseline) | gics = Compustat gsector (11 sectors)
+  sector_scheme: ff48         # ff48 = Fama-French 48 (PIT) | division = 10 SIC divisions (PIT) | gics = current, non-PIT
   exclude_zombies: true
   zombie_zero_ret_frac: 0.50  # 250d zero-return share
 

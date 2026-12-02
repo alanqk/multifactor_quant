@@ -22,7 +22,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from mf.backtest.engine import run_backtest  # noqa: E402
 from mf.dashboard_data import build_dashboard_payload, write_snapshots  # noqa: E402
 from mf.regime import attach_market_regime  # noqa: E402
-from mf.data.loader import load_crsp_compustat, load_sharadar  # noqa: E402
+from mf.data.loader import (  # noqa: E402
+    latest_sector,
+    load_crsp_compustat,
+    load_sharadar,
+    sector_at,
+)
 from mf.factors.combine import combine_factors  # noqa: E402
 from mf.factors.low_vol import low_vol_factor  # noqa: E402
 from mf.factors.momentum import momentum_12_1  # noqa: E402
@@ -46,7 +51,7 @@ def load_market_data(cfg, link_source: str = "auto"):
             link_overlap_days=ccfg["link_min_overlap_days"],
             ttm_quarters=ccfg["ttm_quarters"],
             fallback_lag_days=fcfg["price_lag_days"],
-            sector_scheme=cfg["universe"].get("sector_scheme", "gics"),
+            sector_scheme=cfg["universe"].get("sector_scheme", "ff48"),
             link_source=link_source,
             verbose=True,
         )
@@ -79,8 +84,8 @@ def export_holdings(result, factors, score, md, reports: Path, top_n: int = 20) 
         idx = held.index
         rec = pd.DataFrame({"date": dt, "permno": idx, "weight": held.to_numpy()})
         rec["ticker"] = [names.get(str(p), "") for p in idx]
-        rec["sector"] = (md.sector.reindex(idx).to_numpy()
-                         if md.sector is not None else "")
+        sec = sector_at(md.sector, dt) if md.sector is not None else None
+        rec["sector"] = (sec.reindex(idx).to_numpy() if sec is not None else "")
         rec["price"] = (price_panel.loc[dt].reindex(idx).to_numpy()
                         if dt in price_panel.index else np.nan)
         for name, panel in factors.items():
@@ -133,7 +138,7 @@ def main(argv: list[str] | None = None) -> None:
                         help="skip the Pages snapshot (saves time and disk)")
     parser.add_argument("--export-holdings", action="store_true",
                         help="write per-name factor scores and weights to holdings_detail.csv")
-    parser.add_argument("--sectors", default="", choices=["", "gics", "division"],
+    parser.add_argument("--sectors", default="", choices=["", "gics", "division", "ff48"],
                         help="override universe.sector_scheme")
     parser.add_argument("--no-halt", action="store_true",
                         help="disable the drawdown circuit breaker (cleaner factor comparison)")
@@ -416,7 +421,7 @@ def main(argv: list[str] | None = None) -> None:
             score=score,
             prices=display_px,
             tickers=md.tickers,
-            sector=md.sector,
+            sector=latest_sector(md.sector),
             universe=universe,
             rebalance=pcfg["rebalance"],
             long_pct=pcfg["long_pct"],
