@@ -6,9 +6,9 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+# raw source data stays local: it is large and not reproducible from the repo
 data/raw/*
 !data/raw/.gitkeep
-!data/raw/*.csv
 data/processed/*
 !data/processed/.gitkeep
 reports/equity_curve.png
