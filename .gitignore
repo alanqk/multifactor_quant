@@ -6,11 +6,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .DS_Store
+
 # raw source data stays local: it is large and not reproducible from the repo
 data/raw/*
 !data/raw/.gitkeep
-data/processed/*
-!data/processed/.gitkeep
+
 reports/equity_curve.png
 *.parquet
 .env
@@ -22,3 +22,7 @@ reports/crsp*/
 # scratch and local tooling
 .tmp/
 .idea/
+
+# data/processed artifacts are tracked; the binaries go through Git LFS
+# (.gitattributes). This rule must sit after "*.parquet" to take effect.
+!data/processed/**
