@@ -108,7 +108,7 @@ def _report(path: Path, payload: dict, table: pd.DataFrame) -> None:
         lines.append(
             f"| {name} | {w:.0%} | {st['cagr']:.2%} | {st['vol']:.2%} "
             f"| {st['sharpe']:.2f} | {st['max_drawdown']:.2%} | {st['calmar']:.2f} |")
-    lines += ["", "完整扫描见 `weight_scan.csv`。", ""]
+    lines += ["", "注：权重在全部样本内选择，未做滚动样本外验证；完整扫描见 `weight_scan.csv`。", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 

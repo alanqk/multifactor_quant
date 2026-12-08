@@ -11,6 +11,10 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 
+# A-share vendor inputs stay local too (licensed and large); see docs/ashare
+data/ashare/*
+!data/ashare/.gitkeep
+
 reports/equity_curve.png
 *.parquet
 .env

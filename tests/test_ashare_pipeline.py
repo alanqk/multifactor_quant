@@ -45,3 +45,18 @@ def test_pipeline_end_to_end(tmp_path):
     weights = pd.read_csv(out / "weights.csv", encoding="utf-8-sig")
     executed = monthly[monthly["exec_date"].notna()]
     assert len(weights) == len(executed)
+
+
+def test_risk_account_delevers_when_volatility_is_high(tmp_path):
+    root = make_dataset(tmp_path / "data", n_codes=90, vol=0.05)
+    out = tmp_path / "reports"
+    code = run_ashare.main([
+        "--root", str(root), "--out", str(out),
+        "--signal-start", "2016-01-29", "--start", "2016-02-01",
+    ])
+    assert code == 0
+    exposure = pd.read_csv(out / "exposure.csv", encoding="utf-8-sig")
+    assert exposure["q_next"].min() < 1.0
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["risk"]["vol"] < summary["full"]["vol"]
+    assert summary["mean_exposure"] < 1.0

@@ -27,12 +27,15 @@
 # 2) 跑 A 股策略
 python scripts/run_ashare.py --root data/ashare --out reports/ashare
 
-# 3) 与美股策略做权重扫描
+# 3) 与美股策略做权重扫描（默认用风控账户，换满仓账户加 --ashare .../daily_full.csv）
 python scripts/run_multimarket.py \
   --ashare reports/ashare/daily_risk.csv \
   --us reports/crsp/equity_curve.csv \
   --out reports/multimarket
 ```
+
+权重扫描是**全样本内**选择（0–100%，步长 5%，目标可选 `sharpe`/`calmar`/`cagr`），
+不是滚动样本外结果；正式使用前应做滚动窗口验证。
 
 没有 A 股数据时可以先跑合成数据的端到端自测：
 

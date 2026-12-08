@@ -29,7 +29,8 @@ def _codes(n: int) -> list[str]:
 
 
 def make_dataset(root: str | Path, n_codes: int = 60, start: str = "2014-01-02",
-                 end: str = "2019-12-31", seed: int = 7) -> Path:
+                 end: str = "2019-12-31", seed: int = 7,
+                 vol: float = 0.022) -> Path:
     """Write the seven parquet-free CSV inputs and return the directory."""
     root = Path(root)
     root.mkdir(parents=True, exist_ok=True)
@@ -39,7 +40,7 @@ def make_dataset(root: str | Path, n_codes: int = 60, start: str = "2014-01-02",
     codes = _codes(n_codes)
     n_days, n = len(calendar), len(codes)
 
-    rets = rng.normal(0.0004, 0.022, (n_days, n))
+    rets = rng.normal(0.0004, vol, (n_days, n))
     close = 10.0 * np.exp(np.cumsum(rets, axis=0))
     close = np.round(close, 2)
     preclose = np.vstack([close[0], close[:-1]])
