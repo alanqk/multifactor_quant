@@ -344,25 +344,17 @@ def build_dashboard_payload(
     calendar = []
 
     level_s = result.equity
-    level_b = result.benchmark
-    level_spy = spy_nav
-    for i, dt in enumerate(rebalance_days):
-        nxt = rebalance_days[i + 1] if i + 1 < len(rebalance_days) else None
+    strat_ret = _monthly_returns(result.equity, getattr(result, "returns", None))
+    bench_ret = _monthly_returns(result.benchmark)
+    spy_ret = _monthly_returns(spy_nav) if spy_nav is not None else None
+    extra_ret = {key: _monthly_returns(nav) for key, nav in extra_navs.items()}
+    for dt in rebalance_days:
         cur_s = float(_at(level_s, dt))
-        cur_b = float(_at(level_b, dt))
-        nxt_s = float(_at(level_s, nxt)) if nxt is not None else None
-        nxt_b = float(_at(level_b, nxt)) if nxt is not None else None
-        cur_spy = _at(level_spy, dt) if level_spy is not None else None
-        nxt_spy = _at(level_spy, nxt) if level_spy is not None else None
-        month_return = _forward_return(cur_s, nxt_s)
-        bench_return = _forward_return(cur_b, nxt_b)
-        spy_return = _forward_return(cur_spy, nxt_spy) if cur_spy is not None else None
-        extra_returns: dict[str, float | None] = {}
-        for key, nav in extra_navs.items():
-            cur = _at(nav, dt)
-            extra_returns[key] = (
-                _forward_return(cur, _at(nav, nxt)) if cur is not None else None
-            )
+        month_return = _num(strat_ret.get(dt), 4)
+        bench_return = _num(bench_ret.get(dt), 4)
+        spy_return = _num(spy_ret.get(dt), 4) if spy_ret is not None else None
+        extra_returns = {key: _num(series.get(dt), 4)
+                         for key, series in extra_ret.items()}
         active = None
         if month_return is not None and bench_return is not None:
             active = round(month_return - bench_return, 4)
@@ -525,47 +517,57 @@ def _nav_from_returns(ret: pd.Series | None, index: pd.DatetimeIndex) -> pd.Seri
     return (1.0 + ret).cumprod().reindex(index).ffill()
 
 
+def _monthly_returns(level: pd.Series, daily: pd.Series | None = None) -> pd.Series:
+    """Month-end returns from a NAV level.
+
+    The level starts at the first session's *close*, so a plain
+    ``month_end.pct_change()`` drops that first day; when the daily return series
+    is available month one compounds it instead.
+    """
+    lvl = pd.to_numeric(level, errors="coerce").dropna().sort_index()
+    if lvl.empty:
+        return pd.Series(dtype=float)
+    month_end = lvl.groupby(lvl.index.to_period("M")).tail(1)
+    ret = month_end.pct_change()
+    first_period = month_end.index[0].to_period("M")
+    src = lvl.pct_change() if daily is None else pd.to_numeric(daily, errors="coerce")
+    src = src.dropna()
+    first = src[src.index.to_period("M") == first_period]
+    ret.iloc[0] = (float((1.0 + first).prod() - 1.0) if len(first)
+                   else float(month_end.iloc[0] / lvl.iloc[0] - 1.0))
+    return ret.fillna(0.0)
+
+
 def _equity_curve(
     result,
     spy_nav: pd.Series | None = None,
     extra_navs: dict[str, pd.Series] | None = None,
 ) -> list[dict]:
-    equity = result.equity.dropna()
-    if equity.empty:
+    strat = _monthly_returns(result.equity, getattr(result, "returns", None))
+    if strat.empty:
         return []
-    bench = result.benchmark.reindex(equity.index)
-    base_s = float(equity.iloc[0]) or 1.0
-    base_b = float(bench.iloc[0]) if pd.notna(bench.iloc[0]) else 1.0
-    if not base_b:
-        base_b = 1.0
-    spy = spy_nav.reindex(equity.index).ffill() if spy_nav is not None else None
-    base_spy = float(spy.iloc[0]) if spy is not None and pd.notna(spy.iloc[0]) else None
-    extras = {key: nav.reindex(equity.index).ffill()
-              for key, nav in (extra_navs or {}).items()}
-    extra_bases = {
-        key: float(nav.iloc[0]) if pd.notna(nav.iloc[0]) else None
-        for key, nav in extras.items()
-    }
-    month_last = equity.groupby(equity.index.to_period("M")).tail(1)
+    bench = _monthly_returns(result.benchmark).reindex(strat.index).fillna(0.0)
+    spy = (_monthly_returns(spy_nav).reindex(strat.index).fillna(0.0)
+           if spy_nav is not None else None)
+    extra = {key: _monthly_returns(nav).reindex(strat.index).fillna(0.0)
+             for key, nav in (extra_navs or {}).items()}
+
+    s_nav = (1.0 + strat).cumprod()
+    b_nav = (1.0 + bench).cumprod()
+    spy_out = (1.0 + spy).cumprod() if spy is not None else None
+    extra_out = {key: (1.0 + value).cumprod() for key, value in extra.items()}
     rows = []
-    for dt, value in month_last.items():
-        bval = bench.loc[dt]
-        if isinstance(bval, pd.Series):
-            bval = bval.iloc[-1]
-        sval = spy.loc[dt] if spy is not None else None
+    for dt in strat.index:
         row = {
-            "label": pd.Timestamp(dt).strftime("%Y-%m"),
-            "strategy": _num(float(value) / base_s, 4),
-            "benchmark": _num(float(bval) / base_b, 4) if pd.notna(bval) else None,
-            "spy": _num(float(sval) / base_spy, 4)
-            if sval is not None and pd.notna(sval) and base_spy else None,
+            "label": dt.strftime("%Y-%m"),
+            "strategy": _num(float(s_nav.loc[dt]), 4),
+            "benchmark": _num(float(b_nav.loc[dt]), 4),
         }
-        if extras:
-            row["extra"] = {
-                key: (_num(float(nav.loc[dt]) / extra_bases[key], 4)
-                      if pd.notna(nav.loc[dt]) and extra_bases[key] else None)
-                for key, nav in extras.items()
-            }
+        if spy_out is not None:
+            row["spy"] = _num(float(spy_out.loc[dt]), 4)
+        if extra_out:
+            row["extra"] = {key: _num(float(nav.loc[dt]), 4)
+                            for key, nav in extra_out.items()}
         rows.append(row)
     return rows
 
@@ -693,14 +695,6 @@ def _last_price(prices: pd.DataFrame | None, symbol: str):
     if series.empty:
         return None
     return _num(series.iloc[-1], 2)
-
-
-def _forward_return(current: float, nxt: float | None):
-    if nxt is None:
-        return 0.0
-    if current == 0:
-        return None
-    return round(nxt / current - 1.0, 4)
 
 
 def _at(series, dt):

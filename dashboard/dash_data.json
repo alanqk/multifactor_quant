@@ -28,8 +28,8 @@
   "equity": [
     {
       "label": "2016-01",
-      "strategy": 0.959,
-      "benchmark": 0.9275,
+      "strategy": 0.9356,
+      "benchmark": 0.9105,
       "spy": 0.964,
       "extra": {
         "并集等权": 0.9213
@@ -37,8 +37,8 @@
     },
     {
       "label": "2016-02",
-      "strategy": 0.9593,
-      "benchmark": 0.9396,
+      "strategy": 0.9358,
+      "benchmark": 0.9224,
       "spy": 0.96,
       "extra": {
         "并集等权": 0.9275
@@ -46,8 +46,8 @@
     },
     {
       "label": "2016-03",
-      "strategy": 1.0239,
-      "benchmark": 1.0224,
+      "strategy": 0.9989,
+      "benchmark": 1.0036,
       "spy": 1.0234,
       "extra": {
         "并集等权": 0.9754
@@ -55,8 +55,8 @@
     },
     {
       "label": "2016-04",
-      "strategy": 1.065,
-      "benchmark": 1.0514,
+      "strategy": 1.039,
+      "benchmark": 1.0321,
       "spy": 1.0262,
       "extra": {
         "并集等权": 0.9988
@@ -64,8 +64,8 @@
     },
     {
       "label": "2016-05",
-      "strategy": 1.0875,
-      "benchmark": 1.0672,
+      "strategy": 1.061,
+      "benchmark": 1.0476,
       "spy": 1.0419,
       "extra": {
         "并集等权": 1.014
@@ -73,8 +73,8 @@
     },
     {
       "label": "2016-06",
-      "strategy": 1.0808,
-      "benchmark": 1.0598,
+      "strategy": 1.0544,
+      "benchmark": 1.0403,
       "spy": 1.0428,
       "extra": {
         "并集等权": 1.0356
@@ -82,8 +82,8 @@
     },
     {
       "label": "2016-07",
-      "strategy": 1.1255,
-      "benchmark": 1.121,
+      "strategy": 1.098,
+      "benchmark": 1.1004,
       "spy": 1.08,
       "extra": {
         "并集等权": 1.0696
@@ -91,8 +91,8 @@
     },
     {
       "label": "2016-08",
-      "strategy": 1.0923,
-      "benchmark": 1.1404,
+      "strategy": 1.0656,
+      "benchmark": 1.1195,
       "spy": 1.0787,
       "extra": {
         "并集等权": 1.0376
@@ -100,8 +100,8 @@
     },
     {
       "label": "2016-09",
-      "strategy": 1.1178,
-      "benchmark": 1.1632,
+      "strategy": 1.0905,
+      "benchmark": 1.1418,
       "spy": 1.0773,
       "extra": {
         "并集等权": 1.0564
@@ -109,8 +109,8 @@
     },
     {
       "label": "2016-10",
-      "strategy": 1.1143,
-      "benchmark": 1.1011,
+      "strategy": 1.0871,
+      "benchmark": 1.0809,
       "spy": 1.0564,
       "extra": {
         "并集等权": 1.0621
@@ -118,8 +118,8 @@
     },
     {
       "label": "2016-11",
-      "strategy": 1.1828,
-      "benchmark": 1.2202,
+      "strategy": 1.1539,
+      "benchmark": 1.1978,
       "spy": 1.0925,
       "extra": {
         "并集等权": 1.1347
@@ -127,8 +127,8 @@
     },
     {
       "label": "2016-12",
-      "strategy": 1.2326,
-      "benchmark": 1.2549,
+      "strategy": 1.2025,
+      "benchmark": 1.2318,
       "spy": 1.1124,
       "extra": {
         "并集等权": 1.1714
@@ -136,8 +136,8 @@
     },
     {
       "label": "2017-01",
-      "strategy": 1.265,
-      "benchmark": 1.2714,
+      "strategy": 1.2341,
+      "benchmark": 1.2481,
       "spy": 1.1323,
       "extra": {
         "并集等权": 1.2224
@@ -145,8 +145,8 @@
     },
     {
       "label": "2017-02",
-      "strategy": 1.2923,
-      "benchmark": 1.3001,
+      "strategy": 1.2607,
+      "benchmark": 1.2762,
       "spy": 1.1744,
       "extra": {
         "并集等权": 1.2791
@@ -154,8 +154,8 @@
     },
     {
       "label": "2017-03",
-      "strategy": 1.2807,
-      "benchmark": 1.3057,
+      "strategy": 1.2494,
+      "benchmark": 1.2818,
       "spy": 1.1739,
       "extra": {
         "并集等权": 1.2354
@@ -163,8 +163,8 @@
     },
     {
       "label": "2017-04",
-      "strategy": 1.2576,
-      "benchmark": 1.3127,
+      "strategy": 1.2269,
+      "benchmark": 1.2886,
       "spy": 1.1846,
       "extra": {
         "并集等权": 1.2039
@@ -172,8 +172,8 @@
     },
     {
       "label": "2017-05",
-      "strategy": 1.2961,
-      "benchmark": 1.2823,
+      "strategy": 1.2645,
+      "benchmark": 1.2588,
       "spy": 1.1983,
       "extra": {
         "并集等权": 1.1987
@@ -181,8 +181,8 @@
     },
     {
       "label": "2017-06",
-      "strategy": 1.3227,
-      "benchmark": 1.3354,
+      "strategy": 1.2904,
+      "benchmark": 1.3109,
       "spy": 1.2041,
       "extra": {
         "并集等权": 1.2247
@@ -190,8 +190,8 @@
     },
     {
       "label": "2017-07",
-      "strategy": 1.4033,
-      "benchmark": 1.3464,
+      "strategy": 1.369,
+      "benchmark": 1.3217,
       "spy": 1.2274,
       "extra": {
         "并集等权": 1.2863
@@ -199,8 +199,8 @@
     },
     {
       "label": "2017-08",
-      "strategy": 1.462,
-      "benchmark": 1.3269,
+      "strategy": 1.4263,
+      "benchmark": 1.3026,
       "spy": 1.2281,
       "extra": {
         "并集等权": 1.3353
@@ -208,8 +208,8 @@
     },
     {
       "label": "2017-09",
-      "strategy": 1.5311,
-      "benchmark": 1.4224,
+      "strategy": 1.4937,
+      "benchmark": 1.3963,
       "spy": 1.2518,
       "extra": {
         "并集等权": 1.3695
@@ -217,8 +217,8 @@
     },
     {
       "label": "2017-10",
-      "strategy": 1.5923,
-      "benchmark": 1.4265,
+      "strategy": 1.5534,
+      "benchmark": 1.4003,
       "spy": 1.2795,
       "extra": {
         "并集等权": 1.3966
@@ -226,8 +226,8 @@
     },
     {
       "label": "2017-11",
-      "strategy": 1.6449,
-      "benchmark": 1.4827,
+      "strategy": 1.6047,
+      "benchmark": 1.4555,
       "spy": 1.3155,
       "extra": {
         "并集等权": 1.4613
@@ -235,8 +235,8 @@
     },
     {
       "label": "2017-12",
-      "strategy": 1.63,
-      "benchmark": 1.4962,
+      "strategy": 1.5902,
+      "benchmark": 1.4688,
       "spy": 1.3284,
       "extra": {
         "并集等权": 1.4584
@@ -244,8 +244,8 @@
     },
     {
       "label": "2018-01",
-      "strategy": 1.7695,
-      "benchmark": 1.5426,
+      "strategy": 1.7263,
+      "benchmark": 1.5143,
       "spy": 1.403,
       "extra": {
         "并集等权": 1.583
@@ -253,8 +253,8 @@
     },
     {
       "label": "2018-02",
-      "strategy": 1.6861,
-      "benchmark": 1.4675,
+      "strategy": 1.6449,
+      "benchmark": 1.4406,
       "spy": 1.3484,
       "extra": {
         "并集等权": 1.5124
@@ -262,8 +262,8 @@
     },
     {
       "label": "2018-03",
-      "strategy": 1.6778,
-      "benchmark": 1.4818,
+      "strategy": 1.6368,
+      "benchmark": 1.4546,
       "spy": 1.3121,
       "extra": {
         "并集等权": 1.499
@@ -271,8 +271,8 @@
     },
     {
       "label": "2018-04",
-      "strategy": 1.6774,
-      "benchmark": 1.4992,
+      "strategy": 1.6364,
+      "benchmark": 1.4717,
       "spy": 1.3157,
       "extra": {
         "并集等权": 1.4873
@@ -280,8 +280,8 @@
     },
     {
       "label": "2018-05",
-      "strategy": 1.7263,
-      "benchmark": 1.589,
+      "strategy": 1.6841,
+      "benchmark": 1.5599,
       "spy": 1.3441,
       "extra": {
         "并集等权": 1.5477
@@ -289,8 +289,8 @@
     },
     {
       "label": "2018-06",
-      "strategy": 1.6855,
-      "benchmark": 1.6112,
+      "strategy": 1.6443,
+      "benchmark": 1.5816,
       "spy": 1.3507,
       "extra": {
         "并集等权": 1.5469
@@ -298,8 +298,8 @@
     },
     {
       "label": "2018-07",
-      "strategy": 1.7374,
-      "benchmark": 1.6312,
+      "strategy": 1.695,
+      "benchmark": 1.6013,
       "spy": 1.3993,
       "extra": {
         "并集等权": 1.5885
@@ -307,8 +307,8 @@
     },
     {
       "label": "2018-08",
-      "strategy": 1.8128,
-      "benchmark": 1.6997,
+      "strategy": 1.7686,
+      "benchmark": 1.6686,
       "spy": 1.4417,
       "extra": {
         "并集等权": 1.6847
@@ -316,8 +316,8 @@
     },
     {
       "label": "2018-09",
-      "strategy": 1.872,
-      "benchmark": 1.6642,
+      "strategy": 1.8263,
+      "benchmark": 1.6336,
       "spy": 1.4478,
       "extra": {
         "并集等权": 1.7009
@@ -325,8 +325,8 @@
     },
     {
       "label": "2018-10",
-      "strategy": 1.6666,
-      "benchmark": 1.4671,
+      "strategy": 1.6259,
+      "benchmark": 1.4402,
       "spy": 1.3474,
       "extra": {
         "并集等权": 1.5114
@@ -334,8 +334,8 @@
     },
     {
       "label": "2018-11",
-      "strategy": 1.7273,
-      "benchmark": 1.4778,
+      "strategy": 1.6851,
+      "benchmark": 1.4507,
       "spy": 1.3714,
       "extra": {
         "并集等权": 1.5562
@@ -343,8 +343,8 @@
     },
     {
       "label": "2018-12",
-      "strategy": 1.5457,
-      "benchmark": 1.2535,
+      "strategy": 1.5079,
+      "benchmark": 1.2305,
       "spy": 1.2456,
       "extra": {
         "并集等权": 1.3795
@@ -352,8 +352,8 @@
     },
     {
       "label": "2019-01",
-      "strategy": 1.7466,
-      "benchmark": 1.4591,
+      "strategy": 1.704,
+      "benchmark": 1.4323,
       "spy": 1.3436,
       "extra": {
         "并集等权": 1.5636
@@ -361,8 +361,8 @@
     },
     {
       "label": "2019-02",
-      "strategy": 1.8075,
-      "benchmark": 1.5517,
+      "strategy": 1.7633,
+      "benchmark": 1.5233,
       "spy": 1.3835,
       "extra": {
         "并集等权": 1.6352
@@ -370,8 +370,8 @@
     },
     {
       "label": "2019-03",
-      "strategy": 1.7645,
-      "benchmark": 1.5235,
+      "strategy": 1.7214,
+      "benchmark": 1.4955,
       "spy": 1.4083,
       "extra": {
         "并集等权": 1.5936
@@ -379,8 +379,8 @@
     },
     {
       "label": "2019-04",
-      "strategy": 1.8477,
-      "benchmark": 1.5737,
+      "strategy": 1.8026,
+      "benchmark": 1.5448,
       "spy": 1.4637,
       "extra": {
         "并集等权": 1.6528
@@ -388,8 +388,8 @@
     },
     {
       "label": "2019-05",
-      "strategy": 1.7432,
-      "benchmark": 1.4023,
+      "strategy": 1.7006,
+      "benchmark": 1.3766,
       "spy": 1.3674,
       "extra": {
         "并集等权": 1.5358
@@ -397,8 +397,8 @@
     },
     {
       "label": "2019-06",
-      "strategy": 1.8927,
-      "benchmark": 1.5168,
+      "strategy": 1.8465,
+      "benchmark": 1.489,
       "spy": 1.4616,
       "extra": {
         "并集等权": 1.6492
@@ -406,8 +406,8 @@
     },
     {
       "label": "2019-07",
-      "strategy": 1.8811,
-      "benchmark": 1.5078,
+      "strategy": 1.8352,
+      "benchmark": 1.4802,
       "spy": 1.4808,
       "extra": {
         "并集等权": 1.6678
@@ -415,8 +415,8 @@
     },
     {
       "label": "2019-08",
-      "strategy": 1.7998,
-      "benchmark": 1.4097,
+      "strategy": 1.7559,
+      "benchmark": 1.3838,
       "spy": 1.454,
       "extra": {
         "并集等权": 1.5967
@@ -424,8 +424,8 @@
     },
     {
       "label": "2019-09",
-      "strategy": 1.7218,
-      "benchmark": 1.4655,
+      "strategy": 1.6797,
+      "benchmark": 1.4387,
       "spy": 1.479,
       "extra": {
         "并集等权": 1.5511
@@ -433,8 +433,8 @@
     },
     {
       "label": "2019-10",
-      "strategy": 1.8156,
-      "benchmark": 1.4887,
+      "strategy": 1.7712,
+      "benchmark": 1.4614,
       "spy": 1.5092,
       "extra": {
         "并集等权": 1.6081
@@ -442,8 +442,8 @@
     },
     {
       "label": "2019-11",
-      "strategy": 1.9518,
-      "benchmark": 1.5638,
+      "strategy": 1.9041,
+      "benchmark": 1.5352,
       "spy": 1.5606,
       "extra": {
         "并集等权": 1.7794
@@ -451,8 +451,8 @@
     },
     {
       "label": "2019-12",
-      "strategy": 1.9778,
-      "benchmark": 1.6576,
+      "strategy": 1.9295,
+      "benchmark": 1.6272,
       "spy": 1.6052,
       "extra": {
         "并集等权": 1.811
@@ -460,8 +460,8 @@
     },
     {
       "label": "2020-01",
-      "strategy": 1.9288,
-      "benchmark": 1.5839,
+      "strategy": 1.8817,
+      "benchmark": 1.5549,
       "spy": 1.6026,
       "extra": {
         "并集等权": 1.7535
@@ -469,8 +469,8 @@
     },
     {
       "label": "2020-02",
-      "strategy": 1.7941,
-      "benchmark": 1.4179,
+      "strategy": 1.7503,
+      "benchmark": 1.3919,
       "spy": 1.4678,
       "extra": {
         "并集等权": 1.6432
@@ -478,8 +478,8 @@
     },
     {
       "label": "2020-03",
-      "strategy": 1.5416,
-      "benchmark": 1.0133,
+      "strategy": 1.504,
+      "benchmark": 0.9947,
       "spy": 1.2842,
       "extra": {
         "并集等权": 1.3675
@@ -487,8 +487,8 @@
     },
     {
       "label": "2020-04",
-      "strategy": 1.9394,
-      "benchmark": 1.2821,
+      "strategy": 1.892,
+      "benchmark": 1.2585,
       "spy": 1.4471,
       "extra": {
         "并集等权": 1.6188
@@ -496,8 +496,8 @@
     },
     {
       "label": "2020-05",
-      "strategy": 2.0818,
-      "benchmark": 1.3996,
+      "strategy": 2.0309,
+      "benchmark": 1.3739,
       "spy": 1.5126,
       "extra": {
         "并集等权": 1.7382
@@ -505,8 +505,8 @@
     },
     {
       "label": "2020-06",
-      "strategy": 2.2442,
-      "benchmark": 1.5143,
+      "strategy": 2.1893,
+      "benchmark": 1.4866,
       "spy": 1.5404,
       "extra": {
         "并集等权": 1.8119
@@ -514,8 +514,8 @@
     },
     {
       "label": "2020-07",
-      "strategy": 2.4283,
-      "benchmark": 1.579,
+      "strategy": 2.369,
+      "benchmark": 1.55,
       "spy": 1.6253,
       "extra": {
         "并集等权": 1.8739
@@ -523,8 +523,8 @@
     },
     {
       "label": "2020-08",
-      "strategy": 2.7461,
-      "benchmark": 1.6904,
+      "strategy": 2.679,
+      "benchmark": 1.6594,
       "spy": 1.7392,
       "extra": {
         "并集等权": 1.9362
@@ -532,8 +532,8 @@
     },
     {
       "label": "2020-09",
-      "strategy": 2.5444,
-      "benchmark": 1.6145,
+      "strategy": 2.4822,
+      "benchmark": 1.5849,
       "spy": 1.6709,
       "extra": {
         "并集等权": 1.93
@@ -541,8 +541,8 @@
     },
     {
       "label": "2020-10",
-      "strategy": 2.4187,
-      "benchmark": 1.6386,
+      "strategy": 2.3596,
+      "benchmark": 1.6085,
       "spy": 1.6247,
       "extra": {
         "并集等权": 1.8648
@@ -550,8 +550,8 @@
     },
     {
       "label": "2020-11",
-      "strategy": 3.0472,
-      "benchmark": 2.0959,
+      "strategy": 2.9728,
+      "benchmark": 2.0574,
       "spy": 1.7994,
       "extra": {
         "并集等权": 2.362
@@ -559,8 +559,8 @@
     },
     {
       "label": "2020-12",
-      "strategy": 3.2267,
-      "benchmark": 2.3145,
+      "strategy": 3.1479,
+      "benchmark": 2.272,
       "spy": 1.8662,
       "extra": {
         "并集等权": 2.3961
@@ -568,8 +568,8 @@
     },
     {
       "label": "2021-01",
-      "strategy": 3.455,
-      "benchmark": 2.5342,
+      "strategy": 3.3706,
+      "benchmark": 2.4878,
       "spy": 1.8455,
       "extra": {
         "并集等权": 2.6931
@@ -577,8 +577,8 @@
     },
     {
       "label": "2021-02",
-      "strategy": 3.4855,
-      "benchmark": 2.7966,
+      "strategy": 3.4003,
+      "benchmark": 2.7453,
       "spy": 1.8936,
       "extra": {
         "并集等权": 2.8629
@@ -586,8 +586,8 @@
     },
     {
       "label": "2021-03",
-      "strategy": 3.6123,
-      "benchmark": 2.8913,
+      "strategy": 3.524,
+      "benchmark": 2.8382,
       "spy": 1.974,
       "extra": {
         "并集等权": 2.968
@@ -595,8 +595,8 @@
     },
     {
       "label": "2021-04",
-      "strategy": 3.5939,
-      "benchmark": 2.9589,
+      "strategy": 3.5061,
+      "benchmark": 2.9047,
       "spy": 2.0774,
       "extra": {
         "并集等权": 2.9328
@@ -604,8 +604,8 @@
     },
     {
       "label": "2021-05",
-      "strategy": 3.6621,
-      "benchmark": 3.0332,
+      "strategy": 3.5726,
+      "benchmark": 2.9775,
       "spy": 2.0888,
       "extra": {
         "并集等权": 2.9667
@@ -613,8 +613,8 @@
     },
     {
       "label": "2021-06",
-      "strategy": 3.7079,
-      "benchmark": 3.1191,
+      "strategy": 3.6173,
+      "benchmark": 3.0619,
       "spy": 2.1352,
       "extra": {
         "并集等权": 3.0091
@@ -622,8 +622,8 @@
     },
     {
       "label": "2021-07",
-      "strategy": 3.6482,
-      "benchmark": 2.9833,
+      "strategy": 3.559,
+      "benchmark": 2.9286,
       "spy": 2.1838,
       "extra": {
         "并集等权": 2.9374
@@ -631,8 +631,8 @@
     },
     {
       "label": "2021-08",
-      "strategy": 3.8872,
-      "benchmark": 3.0844,
+      "strategy": 3.7922,
+      "benchmark": 3.0279,
       "spy": 2.2471,
       "extra": {
         "并集等权": 3.1255
@@ -640,8 +640,8 @@
     },
     {
       "label": "2021-09",
-      "strategy": 3.6906,
-      "benchmark": 2.9782,
+      "strategy": 3.6004,
+      "benchmark": 2.9236,
       "spy": 2.1402,
       "extra": {
         "并集等权": 2.8911
@@ -649,8 +649,8 @@
     },
     {
       "label": "2021-10",
-      "strategy": 3.7607,
-      "benchmark": 3.0946,
+      "strategy": 3.6688,
+      "benchmark": 3.0378,
       "spy": 2.2882,
       "extra": {
         "并集等权": 3.0576
@@ -658,8 +658,8 @@
     },
     {
       "label": "2021-11",
-      "strategy": 3.7026,
-      "benchmark": 2.8774,
+      "strategy": 3.6121,
+      "benchmark": 2.8247,
       "spy": 2.2691,
       "extra": {
         "并集等权": 2.863
@@ -667,8 +667,8 @@
     },
     {
       "label": "2021-12",
-      "strategy": 3.6486,
-      "benchmark": 2.9058,
+      "strategy": 3.5595,
+      "benchmark": 2.8525,
       "spy": 2.3681,
       "extra": {
         "并集等权": 2.8661
@@ -676,8 +676,8 @@
     },
     {
       "label": "2022-01",
-      "strategy": 3.2997,
-      "benchmark": 2.5873,
+      "strategy": 3.219,
+      "benchmark": 2.5398,
       "spy": 2.2436,
       "extra": {
         "并集等权": 2.5522
@@ -685,8 +685,8 @@
     },
     {
       "label": "2022-02",
-      "strategy": 3.4569,
-      "benchmark": 2.5828,
+      "strategy": 3.3725,
+      "benchmark": 2.5355,
       "spy": 2.1732,
       "extra": {
         "并集等权": 2.6895
@@ -694,8 +694,8 @@
     },
     {
       "label": "2022-03",
-      "strategy": 3.7553,
-      "benchmark": 2.6793,
+      "strategy": 3.6636,
+      "benchmark": 2.6302,
       "spy": 2.2509,
       "extra": {
         "并集等权": 2.9628
@@ -703,8 +703,8 @@
     },
     {
       "label": "2022-04",
-      "strategy": 3.5246,
-      "benchmark": 2.2822,
+      "strategy": 3.4385,
+      "benchmark": 2.2404,
       "spy": 2.053,
       "extra": {
         "并集等权": 2.7891
@@ -712,8 +712,8 @@
     },
     {
       "label": "2022-05",
-      "strategy": 3.7624,
-      "benchmark": 2.2376,
+      "strategy": 3.6705,
+      "benchmark": 2.1966,
       "spy": 2.0531,
       "extra": {
         "并集等权": 2.9209
@@ -721,8 +721,8 @@
     },
     {
       "label": "2022-06",
-      "strategy": 3.2363,
-      "benchmark": 1.9949,
+      "strategy": 3.1572,
+      "benchmark": 1.9583,
       "spy": 1.8808,
       "extra": {
         "并集等权": 2.4922
@@ -730,8 +730,8 @@
     },
     {
       "label": "2022-07",
-      "strategy": 3.4827,
-      "benchmark": 2.2446,
+      "strategy": 3.3976,
+      "benchmark": 2.2035,
       "spy": 2.0521,
       "extra": {
         "并集等权": 2.6999
@@ -739,17 +739,17 @@
     },
     {
       "label": "2022-08",
-      "strategy": 3.4634,
-      "benchmark": 2.2382,
-      "spy": 1.965,
+      "strategy": 3.3788,
+      "benchmark": 2.1972,
+      "spy": 1.9651,
       "extra": {
         "并集等权": 2.6778
       }
     },
     {
       "label": "2022-09",
-      "strategy": 3.1557,
-      "benchmark": 1.8904,
+      "strategy": 3.0786,
+      "benchmark": 1.8558,
       "spy": 1.7815,
       "extra": {
         "并集等权": 2.4181
@@ -757,8 +757,8 @@
     },
     {
       "label": "2022-10",
-      "strategy": 3.6288,
-      "benchmark": 2.11,
+      "strategy": 3.5401,
+      "benchmark": 2.0713,
       "spy": 1.9238,
       "extra": {
         "并集等权": 2.6953
@@ -766,8 +766,8 @@
     },
     {
       "label": "2022-11",
-      "strategy": 3.8097,
-      "benchmark": 2.1634,
+      "strategy": 3.7166,
+      "benchmark": 2.1238,
       "spy": 2.0272,
       "extra": {
         "并集等权": 2.7953
@@ -775,8 +775,8 @@
     },
     {
       "label": "2022-12",
-      "strategy": 3.6291,
-      "benchmark": 1.9847,
+      "strategy": 3.5404,
+      "benchmark": 1.9483,
       "spy": 1.9077,
       "extra": {
         "并集等权": 2.6693
@@ -784,8 +784,8 @@
     },
     {
       "label": "2023-01",
-      "strategy": 3.8239,
-      "benchmark": 2.3973,
+      "strategy": 3.7304,
+      "benchmark": 2.3534,
       "spy": 2.0255,
       "extra": {
         "并集等权": 2.8276
@@ -793,8 +793,8 @@
     },
     {
       "label": "2023-02",
-      "strategy": 3.6561,
-      "benchmark": 2.2739,
+      "strategy": 3.5668,
+      "benchmark": 2.2322,
       "spy": 1.9726,
       "extra": {
         "并集等权": 2.6956
@@ -802,8 +802,8 @@
     },
     {
       "label": "2023-03",
-      "strategy": 3.6924,
-      "benchmark": 2.0911,
+      "strategy": 3.6022,
+      "benchmark": 2.0527,
       "spy": 2.0417,
       "extra": {
         "并集等权": 2.6595
@@ -811,8 +811,8 @@
     },
     {
       "label": "2023-04",
-      "strategy": 3.6775,
-      "benchmark": 2.0356,
+      "strategy": 3.5876,
+      "benchmark": 1.9983,
       "spy": 2.0716,
       "extra": {
         "并集等权": 2.6836
@@ -820,8 +820,8 @@
     },
     {
       "label": "2023-05",
-      "strategy": 3.6491,
-      "benchmark": 2.028,
+      "strategy": 3.5599,
+      "benchmark": 1.9908,
       "spy": 2.0767,
       "extra": {
         "并集等权": 2.6678
@@ -829,8 +829,8 @@
     },
     {
       "label": "2023-06",
-      "strategy": 3.805,
-      "benchmark": 2.2217,
+      "strategy": 3.712,
+      "benchmark": 2.1809,
       "spy": 2.2112,
       "extra": {
         "并集等权": 2.7913
@@ -838,8 +838,8 @@
     },
     {
       "label": "2023-07",
-      "strategy": 4.0209,
-      "benchmark": 2.3976,
+      "strategy": 3.9226,
+      "benchmark": 2.3536,
       "spy": 2.28,
       "extra": {
         "并集等权": 2.9298
@@ -847,8 +847,8 @@
     },
     {
       "label": "2023-08",
-      "strategy": 4.0332,
-      "benchmark": 2.1814,
+      "strategy": 3.9347,
+      "benchmark": 2.1414,
       "spy": 2.2396,
       "extra": {
         "并集等权": 2.9188
@@ -856,8 +856,8 @@
     },
     {
       "label": "2023-09",
-      "strategy": 3.8467,
-      "benchmark": 1.9784,
+      "strategy": 3.7527,
+      "benchmark": 1.9421,
       "spy": 2.1305,
       "extra": {
         "并集等权": 2.8407
@@ -865,8 +865,8 @@
     },
     {
       "label": "2023-10",
-      "strategy": 3.6389,
-      "benchmark": 1.7711,
+      "strategy": 3.55,
+      "benchmark": 1.7386,
       "spy": 2.0837,
       "extra": {
         "并集等权": 2.6391
@@ -874,8 +874,8 @@
     },
     {
       "label": "2023-11",
-      "strategy": 3.9917,
-      "benchmark": 2.0127,
+      "strategy": 3.8942,
+      "benchmark": 1.9758,
       "spy": 2.2695,
       "extra": {
         "并集等权": 2.8641
@@ -883,8 +883,8 @@
     },
     {
       "label": "2023-12",
-      "strategy": 4.297,
-      "benchmark": 2.3606,
+      "strategy": 4.192,
+      "benchmark": 2.3174,
       "spy": 2.3699,
       "extra": {
         "并集等权": 3.1075
@@ -892,8 +892,8 @@
     },
     {
       "label": "2024-01",
-      "strategy": 4.6719,
-      "benchmark": 2.2401,
+      "strategy": 4.5577,
+      "benchmark": 2.1991,
       "spy": 2.4075,
       "extra": {
         "并集等权": 3.1368
@@ -901,8 +901,8 @@
     },
     {
       "label": "2024-02",
-      "strategy": 5.3218,
-      "benchmark": 2.4085,
+      "strategy": 5.1918,
+      "benchmark": 2.3644,
       "spy": 2.5321,
       "extra": {
         "并集等权": 3.5341
@@ -910,8 +910,8 @@
     },
     {
       "label": "2024-03",
-      "strategy": 5.8318,
-      "benchmark": 2.5153,
+      "strategy": 5.6893,
+      "benchmark": 2.4692,
       "spy": 2.6106,
       "extra": {
         "并集等权": 3.8193
@@ -919,8 +919,8 @@
     },
     {
       "label": "2024-04",
-      "strategy": 5.3998,
-      "benchmark": 2.2593,
+      "strategy": 5.2679,
+      "benchmark": 2.2179,
       "spy": 2.502,
       "extra": {
         "并集等权": 3.5424
@@ -928,8 +928,8 @@
     },
     {
       "label": "2024-05",
-      "strategy": 5.5797,
-      "benchmark": 2.4201,
+      "strategy": 5.4434,
+      "benchmark": 2.3757,
       "spy": 2.6221,
       "extra": {
         "并集等权": 3.7335
@@ -937,8 +937,8 @@
     },
     {
       "label": "2024-06",
-      "strategy": 5.5495,
-      "benchmark": 2.3093,
+      "strategy": 5.4139,
+      "benchmark": 2.2669,
       "spy": 2.713,
       "extra": {
         "并集等权": 3.7127
@@ -946,8 +946,8 @@
     },
     {
       "label": "2024-07",
-      "strategy": 5.4093,
-      "benchmark": 2.5651,
+      "strategy": 5.2771,
+      "benchmark": 2.5181,
       "spy": 2.7437,
       "extra": {
         "并集等权": 3.7263
@@ -955,8 +955,8 @@
     },
     {
       "label": "2024-08",
-      "strategy": 5.6012,
-      "benchmark": 2.4769,
+      "strategy": 5.4643,
+      "benchmark": 2.4315,
       "spy": 2.8064,
       "extra": {
         "并集等权": 3.8987
@@ -964,8 +964,8 @@
     },
     {
       "label": "2024-09",
-      "strategy": 5.7085,
-      "benchmark": 2.5025,
+      "strategy": 5.569,
+      "benchmark": 2.4567,
       "spy": 2.8631,
       "extra": {
         "并集等权": 4.0148
@@ -973,8 +973,8 @@
     },
     {
       "label": "2024-10",
-      "strategy": 5.9033,
-      "benchmark": 2.4828,
+      "strategy": 5.7591,
+      "benchmark": 2.4373,
       "spy": 2.8347,
       "extra": {
         "并集等权": 4.0245
@@ -982,8 +982,8 @@
     },
     {
       "label": "2024-11",
-      "strategy": 6.7695,
-      "benchmark": 2.7957,
+      "strategy": 6.6041,
+      "benchmark": 2.7444,
       "spy": 2.9972,
       "extra": {
         "并集等权": 4.4668
@@ -991,17 +991,17 @@
     },
     {
       "label": "2024-12",
-      "strategy": 6.2013,
-      "benchmark": 2.6366,
-      "spy": 2.9222,
+      "strategy": 6.0498,
+      "benchmark": 2.5883,
+      "spy": 2.9223,
       "extra": {
         "并集等权": 4.0385
       }
     },
     {
       "label": "2025-01",
-      "strategy": 6.7096,
-      "benchmark": 2.6997,
+      "strategy": 6.5457,
+      "benchmark": 2.6502,
       "spy": 3.0012,
       "extra": {
         "并集等权": 4.2593
@@ -1009,8 +1009,8 @@
     },
     {
       "label": "2025-02",
-      "strategy": 6.6923,
-      "benchmark": 2.4876,
+      "strategy": 6.5288,
+      "benchmark": 2.4419,
       "spy": 2.9584,
       "extra": {
         "并集等权": 4.1001
@@ -1018,8 +1018,8 @@
     },
     {
       "label": "2025-03",
-      "strategy": 6.496,
-      "benchmark": 2.218,
+      "strategy": 6.3373,
+      "benchmark": 2.1773,
       "spy": 2.7882,
       "extra": {
         "并集等权": 3.9831
@@ -1027,8 +1027,8 @@
     },
     {
       "label": "2025-04",
-      "strategy": 6.9513,
-      "benchmark": 2.1915,
+      "strategy": 6.7815,
+      "benchmark": 2.1513,
       "spy": 2.7669,
       "extra": {
         "并集等权": 4.1676
@@ -1036,8 +1036,8 @@
     },
     {
       "label": "2025-05",
-      "strategy": 7.582,
-      "benchmark": 2.4056,
+      "strategy": 7.3968,
+      "benchmark": 2.3614,
       "spy": 2.9372,
       "extra": {
         "并集等权": 4.3721
@@ -1045,8 +1045,8 @@
     },
     {
       "label": "2025-06",
-      "strategy": 7.8443,
-      "benchmark": 2.6018,
+      "strategy": 7.6527,
+      "benchmark": 2.5541,
       "spy": 3.0829,
       "extra": {
         "并集等权": 4.7996
@@ -1054,8 +1054,8 @@
     },
     {
       "label": "2025-07",
-      "strategy": 8.0752,
-      "benchmark": 2.7138,
+      "strategy": 7.8779,
+      "benchmark": 2.664,
       "spy": 3.1497,
       "extra": {
         "并集等权": 4.9459
@@ -1063,8 +1063,8 @@
     },
     {
       "label": "2025-08",
-      "strategy": 8.5238,
-      "benchmark": 2.9574,
+      "strategy": 8.3155,
+      "benchmark": 2.9031,
       "spy": 3.2097,
       "extra": {
         "并集等权": 5.1592
@@ -1072,8 +1072,8 @@
     },
     {
       "label": "2025-09",
-      "strategy": 9.2859,
-      "benchmark": 3.106,
+      "strategy": 9.0591,
+      "benchmark": 3.0491,
       "spy": 3.3231,
       "extra": {
         "并集等权": 5.5732
@@ -1081,8 +1081,8 @@
     },
     {
       "label": "2025-10",
-      "strategy": 9.6599,
-      "benchmark": 3.1499,
+      "strategy": 9.4239,
+      "benchmark": 3.0922,
       "spy": 3.3985,
       "extra": {
         "并集等权": 5.9892
@@ -1090,8 +1090,8 @@
     },
     {
       "label": "2025-11",
-      "strategy": 9.1042,
-      "benchmark": 3.1213,
+      "strategy": 8.8818,
+      "benchmark": 3.0641,
       "spy": 3.4029,
       "extra": {
         "并集等权": 5.5604
@@ -1099,8 +1099,8 @@
     },
     {
       "label": "2025-12",
-      "strategy": 8.84,
-      "benchmark": 3.0672,
+      "strategy": 8.624,
+      "benchmark": 3.0109,
       "spy": 3.4011,
       "extra": {
         "并集等权": 5.4196
@@ -1113,14 +1113,14 @@
       "month": "2016-01",
       "n_hold": 30,
       "turnover": 0.3411,
-      "month_return": 0.0003,
-      "bench_return": 0.0131,
-      "spy_return": -0.004100000020116568,
-      "active": -0.0128,
+      "month_return": -0.0644,
+      "bench_return": -0.0895,
+      "spy_return": -0.036,
+      "active": 0.0251,
       "equity": 28066.9,
       "ic": null,
       "extra": {
-        "并集等权": 0.0068
+        "并集等权": -0.0787
       }
     },
     {
@@ -1128,14 +1128,14 @@
       "month": "2016-02",
       "n_hold": 30,
       "turnover": 0.3334,
-      "month_return": 0.0674,
-      "bench_return": 0.0881,
-      "spy_return": 0.06599999964237213,
-      "active": -0.0207,
+      "month_return": 0.0003,
+      "bench_return": 0.0131,
+      "spy_return": -0.0041,
+      "active": -0.0128,
       "equity": 28074.86,
       "ic": null,
       "extra": {
-        "并集等权": 0.0517
+        "并集等权": 0.0068
       }
     },
     {
@@ -1143,14 +1143,14 @@
       "month": "2016-03",
       "n_hold": 29,
       "turnover": 0.3149,
-      "month_return": 0.0401,
-      "bench_return": 0.0284,
-      "spy_return": 0.0027000000700354576,
-      "active": 0.0117,
+      "month_return": 0.0674,
+      "bench_return": 0.0881,
+      "spy_return": 0.066,
+      "active": -0.0207,
       "equity": 29967.34,
       "ic": null,
       "extra": {
-        "并集等权": 0.024
+        "并集等权": 0.0517
       }
     },
     {
@@ -1158,14 +1158,14 @@
       "month": "2016-04",
       "n_hold": 30,
       "turnover": 0.5185,
-      "month_return": 0.0212,
-      "bench_return": 0.015,
-      "spy_return": 0.015300000086426735,
-      "active": 0.0062,
+      "month_return": 0.0401,
+      "bench_return": 0.0284,
+      "spy_return": 0.0027,
+      "active": 0.0117,
       "equity": 31168.6,
       "ic": null,
       "extra": {
-        "并集等权": 0.0152
+        "并集等权": 0.024
       }
     },
     {
@@ -1173,14 +1173,14 @@
       "month": "2016-05",
       "n_hold": 30,
       "turnover": 0.3065,
-      "month_return": -0.0062,
-      "bench_return": -0.007,
-      "spy_return": 0.0008999999845400453,
-      "active": 0.0008,
+      "month_return": 0.0212,
+      "bench_return": 0.015,
+      "spy_return": 0.0153,
+      "active": 0.0062,
       "equity": 31829.22,
       "ic": null,
       "extra": {
-        "并集等权": 0.0213
+        "并集等权": 0.0152
       }
     },
     {
@@ -1188,14 +1188,14 @@
       "month": "2016-06",
       "n_hold": 30,
       "turnover": 0.269,
-      "month_return": 0.0414,
-      "bench_return": 0.0578,
-      "spy_return": 0.035599999129772186,
-      "active": -0.0164,
+      "month_return": -0.0062,
+      "bench_return": -0.007,
+      "spy_return": 0.0009,
+      "active": 0.0008,
       "equity": 31631.85,
       "ic": null,
       "extra": {
-        "并集等权": 0.0329
+        "并集等权": 0.0213
       }
     },
     {
@@ -1203,14 +1203,14 @@
       "month": "2016-07",
       "n_hold": 30,
       "turnover": 0.3478,
-      "month_return": -0.0295,
-      "bench_return": 0.0173,
-      "spy_return": -0.0012000000569969416,
-      "active": -0.0468,
+      "month_return": 0.0414,
+      "bench_return": 0.0578,
+      "spy_return": 0.0356,
+      "active": -0.0164,
       "equity": 32940.86,
       "ic": null,
       "extra": {
-        "并集等权": -0.0299
+        "并集等权": 0.0329
       }
     },
     {
@@ -1218,14 +1218,14 @@
       "month": "2016-08",
       "n_hold": 30,
       "turnover": 0.1209,
-      "month_return": 0.0234,
-      "bench_return": 0.02,
-      "spy_return": -0.0012000000569969416,
-      "active": 0.0034,
+      "month_return": -0.0295,
+      "bench_return": 0.0173,
+      "spy_return": -0.0012,
+      "active": -0.0468,
       "equity": 31967.63,
       "ic": null,
       "extra": {
-        "并集等权": 0.0181
+        "并集等权": -0.0299
       }
     },
     {
@@ -1233,14 +1233,14 @@
       "month": "2016-09",
       "n_hold": 30,
       "turnover": 0.3506,
-      "month_return": -0.0031,
-      "bench_return": -0.0533,
-      "spy_return": -0.01940000057220459,
-      "active": 0.0502,
+      "month_return": 0.0234,
+      "bench_return": 0.02,
+      "spy_return": -0.0012,
+      "active": 0.0034,
       "equity": 32714.85,
       "ic": null,
       "extra": {
-        "并集等权": 0.0054
+        "并集等权": 0.0181
       }
     },
     {
@@ -1248,14 +1248,14 @@
       "month": "2016-10",
       "n_hold": 30,
       "turnover": 0.1668,
-      "month_return": 0.0615,
-      "bench_return": 0.1081,
-      "spy_return": 0.03420000150799751,
-      "active": -0.0466,
+      "month_return": -0.0031,
+      "bench_return": -0.0533,
+      "spy_return": -0.0194,
+      "active": 0.0502,
       "equity": 32612.15,
       "ic": null,
       "extra": {
-        "并集等权": 0.0683
+        "并集等权": 0.0054
       }
     },
     {
@@ -1263,14 +1263,14 @@
       "month": "2016-11",
       "n_hold": 30,
       "turnover": 0.3486,
-      "month_return": 0.0421,
-      "bench_return": 0.0284,
-      "spy_return": 0.018200000748038292,
-      "active": 0.0137,
+      "month_return": 0.0615,
+      "bench_return": 0.1081,
+      "spy_return": 0.0342,
+      "active": -0.0466,
       "equity": 34617.74,
       "ic": null,
       "extra": {
-        "并集等权": 0.0323
+        "并集等权": 0.0683
       }
     },
     {
@@ -1278,14 +1278,14 @@
       "month": "2016-12",
       "n_hold": 30,
       "turnover": 0.2261,
-      "month_return": 0.0263,
-      "bench_return": 0.0132,
-      "spy_return": 0.017899999395012856,
-      "active": 0.0131,
+      "month_return": 0.0421,
+      "bench_return": 0.0284,
+      "spy_return": 0.0182,
+      "active": 0.0137,
       "equity": 36075.14,
       "ic": null,
       "extra": {
-        "并集等权": 0.0436
+        "并集等权": 0.0323
       }
     },
     {
@@ -1293,14 +1293,14 @@
       "month": "2017-01",
       "n_hold": 30,
       "turnover": 0.2263,
-      "month_return": 0.0216,
-      "bench_return": 0.0226,
-      "spy_return": 0.03720000013709068,
-      "active": -0.001,
+      "month_return": 0.0263,
+      "bench_return": 0.0132,
+      "spy_return": 0.0179,
+      "active": 0.0131,
       "equity": 37022.12,
       "ic": null,
       "extra": {
-        "并集等权": 0.0464
+        "并集等权": 0.0436
       }
     },
     {
@@ -1308,14 +1308,14 @@
       "month": "2017-02",
       "n_hold": 30,
       "turnover": 0.3088,
-      "month_return": -0.0089,
-      "bench_return": 0.0044,
-      "spy_return": -0.00039999998989515007,
-      "active": -0.0133,
+      "month_return": 0.0216,
+      "bench_return": 0.0226,
+      "spy_return": 0.0372,
+      "active": -0.001,
       "equity": 37820.91,
       "ic": null,
       "extra": {
-        "并集等权": -0.0341
+        "并集等权": 0.0464
       }
     },
     {
@@ -1323,14 +1323,14 @@
       "month": "2017-03",
       "n_hold": 30,
       "turnover": 0.2373,
-      "month_return": -0.0181,
-      "bench_return": 0.0054,
-      "spy_return": 0.009100000374019146,
-      "active": -0.0235,
+      "month_return": -0.0089,
+      "bench_return": 0.0044,
+      "spy_return": -0.0004,
+      "active": -0.0133,
       "equity": 37482.77,
       "ic": null,
       "extra": {
-        "并集等权": -0.0255
+        "并集等权": -0.0341
       }
     },
     {
@@ -1338,14 +1338,14 @@
       "month": "2017-04",
       "n_hold": 30,
       "turnover": 0.2042,
-      "month_return": 0.0306,
-      "bench_return": -0.0232,
-      "spy_return": 0.011599999852478504,
-      "active": 0.0538,
+      "month_return": -0.0181,
+      "bench_return": 0.0054,
+      "spy_return": 0.0091,
+      "active": -0.0235,
       "equity": 36806.06,
       "ic": null,
       "extra": {
-        "并集等权": -0.0043
+        "并集等权": -0.0255
       }
     },
     {
@@ -1353,14 +1353,14 @@
       "month": "2017-05",
       "n_hold": 30,
       "turnover": 0.1448,
-      "month_return": 0.0205,
-      "bench_return": 0.0414,
-      "spy_return": 0.004800000227987766,
-      "active": -0.0209,
+      "month_return": 0.0306,
+      "bench_return": -0.0232,
+      "spy_return": 0.0116,
+      "active": 0.0538,
       "equity": 37933.87,
       "ic": null,
       "extra": {
-        "并集等权": 0.0217
+        "并集等权": -0.0043
       }
     },
     {
@@ -1368,14 +1368,14 @@
       "month": "2017-06",
       "n_hold": 30,
       "turnover": 0.138,
-      "month_return": 0.0609,
-      "bench_return": 0.0083,
-      "spy_return": 0.019300000742077827,
-      "active": 0.0526,
+      "month_return": 0.0205,
+      "bench_return": 0.0414,
+      "spy_return": 0.0048,
+      "active": -0.0209,
       "equity": 38712.46,
       "ic": null,
       "extra": {
-        "并集等权": 0.0503
+        "并集等权": 0.0217
       }
     },
     {
@@ -1383,14 +1383,14 @@
       "month": "2017-07",
       "n_hold": 30,
       "turnover": 0.2122,
-      "month_return": 0.0418,
-      "bench_return": -0.0145,
-      "spy_return": 0.0005000000237487257,
-      "active": 0.0563,
+      "month_return": 0.0609,
+      "bench_return": 0.0083,
+      "spy_return": 0.0193,
+      "active": 0.0526,
       "equity": 41071.21,
       "ic": null,
       "extra": {
-        "并集等权": 0.0381
+        "并集等权": 0.0503
       }
     },
     {
@@ -1398,14 +1398,14 @@
       "month": "2017-08",
       "n_hold": 30,
       "turnover": 0.2432,
-      "month_return": 0.0473,
-      "bench_return": 0.072,
-      "spy_return": 0.019300000742077827,
-      "active": -0.0247,
+      "month_return": 0.0418,
+      "bench_return": -0.0145,
+      "spy_return": 0.0005,
+      "active": 0.0563,
       "equity": 42789.07,
       "ic": null,
       "extra": {
-        "并集等权": 0.0256
+        "并集等权": 0.0381
       }
     },
     {
@@ -1413,14 +1413,14 @@
       "month": "2017-09",
       "n_hold": 29,
       "turnover": 0.1548,
-      "month_return": 0.0399,
-      "bench_return": 0.0029,
-      "spy_return": 0.022199999541044235,
-      "active": 0.037,
+      "month_return": 0.0473,
+      "bench_return": 0.072,
+      "spy_return": 0.0193,
+      "active": -0.0247,
       "equity": 44811.62,
       "ic": null,
       "extra": {
-        "并集等权": 0.0198
+        "并集等权": 0.0256
       }
     },
     {
@@ -1428,14 +1428,14 @@
       "month": "2017-10",
       "n_hold": 30,
       "turnover": 0.4969,
-      "month_return": 0.0331,
-      "bench_return": 0.0394,
-      "spy_return": 0.02810000069439411,
-      "active": -0.0063,
+      "month_return": 0.0399,
+      "bench_return": 0.0029,
+      "spy_return": 0.0222,
+      "active": 0.037,
       "equity": 46600.89,
       "ic": null,
       "extra": {
-        "并集等权": 0.0464
+        "并集等权": 0.0198
       }
     },
     {
@@ -1443,14 +1443,14 @@
       "month": "2017-11",
       "n_hold": 30,
       "turnover": 0.278,
-      "month_return": -0.0091,
-      "bench_return": 0.0092,
-      "spy_return": 0.009800000116229057,
-      "active": -0.0183,
+      "month_return": 0.0331,
+      "bench_return": 0.0394,
+      "spy_return": 0.0281,
+      "active": -0.0063,
       "equity": 48141.49,
       "ic": null,
       "extra": {
-        "并集等权": -0.002
+        "并集等权": 0.0464
       }
     },
     {
@@ -1458,14 +1458,14 @@
       "month": "2017-12",
       "n_hold": 30,
       "turnover": 0.1492,
-      "month_return": 0.0856,
-      "bench_return": 0.031,
-      "spy_return": 0.05620000138878822,
-      "active": 0.0546,
+      "month_return": -0.0091,
+      "bench_return": 0.0092,
+      "spy_return": 0.0098,
+      "active": -0.0183,
       "equity": 47704.96,
       "ic": null,
       "extra": {
-        "并集等权": 0.0855
+        "并集等权": -0.002
       }
     },
     {
@@ -1473,14 +1473,14 @@
       "month": "2018-01",
       "n_hold": 30,
       "turnover": 0.1848,
-      "month_return": -0.0472,
-      "bench_return": -0.0486,
-      "spy_return": -0.03889999911189079,
-      "active": 0.0014,
+      "month_return": 0.0856,
+      "bench_return": 0.031,
+      "spy_return": 0.0562,
+      "active": 0.0546,
       "equity": 51788.32,
       "ic": null,
       "extra": {
-        "并集等权": -0.0446
+        "并集等权": 0.0855
       }
     },
     {
@@ -1488,14 +1488,14 @@
       "month": "2018-02",
       "n_hold": 30,
       "turnover": 0.2676,
-      "month_return": -0.0049,
-      "bench_return": 0.0097,
-      "spy_return": -0.026900000870227814,
-      "active": -0.0146,
+      "month_return": -0.0472,
+      "bench_return": -0.0486,
+      "spy_return": -0.0389,
+      "active": 0.0014,
       "equity": 49346.43,
       "ic": null,
       "extra": {
-        "并集等权": -0.0089
+        "并集等权": -0.0446
       }
     },
     {
@@ -1503,14 +1503,14 @@
       "month": "2018-03",
       "n_hold": 30,
       "turnover": 0.3186,
-      "month_return": -0.0002,
-      "bench_return": 0.0118,
-      "spy_return": 0.0027000000700354576,
-      "active": -0.012,
+      "month_return": -0.0049,
+      "bench_return": 0.0097,
+      "spy_return": -0.0269,
+      "active": -0.0146,
       "equity": 49104.12,
       "ic": null,
       "extra": {
-        "并集等权": -0.0078
+        "并集等权": -0.0089
       }
     },
     {
@@ -1518,14 +1518,14 @@
       "month": "2018-04",
       "n_hold": 30,
       "turnover": 0.1166,
-      "month_return": 0.0291,
-      "bench_return": 0.0599,
-      "spy_return": 0.02160000056028366,
-      "active": -0.0308,
+      "month_return": -0.0002,
+      "bench_return": 0.0118,
+      "spy_return": 0.0027,
+      "active": -0.012,
       "equity": 49092.53,
       "ic": null,
       "extra": {
-        "并集等权": 0.0406
+        "并集等权": -0.0078
       }
     },
     {
@@ -1533,14 +1533,14 @@
       "month": "2018-05",
       "n_hold": 30,
       "turnover": 0.2848,
-      "month_return": -0.0236,
-      "bench_return": 0.0139,
-      "spy_return": 0.004800000227987766,
-      "active": -0.0375,
+      "month_return": 0.0291,
+      "bench_return": 0.0599,
+      "spy_return": 0.0216,
+      "active": -0.0308,
       "equity": 50523.28,
       "ic": null,
       "extra": {
-        "并集等权": -0.0005
+        "并集等权": 0.0406
       }
     },
     {
@@ -1548,14 +1548,14 @@
       "month": "2018-06",
       "n_hold": 30,
       "turnover": 0.2052,
-      "month_return": 0.0308,
-      "bench_return": 0.0124,
-      "spy_return": 0.035999998450279236,
-      "active": 0.0184,
+      "month_return": -0.0236,
+      "bench_return": 0.0139,
+      "spy_return": 0.0048,
+      "active": -0.0375,
       "equity": 49328.55,
       "ic": null,
       "extra": {
-        "并集等权": 0.0269
+        "并集等权": -0.0005
       }
     },
     {
@@ -1563,14 +1563,14 @@
       "month": "2018-07",
       "n_hold": 30,
       "turnover": 0.1973,
-      "month_return": 0.0434,
-      "bench_return": 0.042,
-      "spy_return": 0.030300000682473183,
-      "active": 0.0014,
+      "month_return": 0.0308,
+      "bench_return": 0.0124,
+      "spy_return": 0.036,
+      "active": 0.0184,
       "equity": 50849.82,
       "ic": null,
       "extra": {
-        "并集等权": 0.0606
+        "并集等权": 0.0269
       }
     },
     {
@@ -1578,14 +1578,14 @@
       "month": "2018-08",
       "n_hold": 30,
       "turnover": 0.2839,
-      "month_return": 0.0326,
-      "bench_return": -0.0209,
-      "spy_return": 0.00430000014603138,
-      "active": 0.0535,
+      "month_return": 0.0434,
+      "bench_return": 0.042,
+      "spy_return": 0.0303,
+      "active": 0.0014,
       "equity": 53056.74,
       "ic": null,
       "extra": {
-        "并集等权": 0.0096
+        "并集等权": 0.0606
       }
     },
     {
@@ -1593,14 +1593,14 @@
       "month": "2018-09",
       "n_hold": 30,
       "turnover": 0.2248,
-      "month_return": -0.1097,
-      "bench_return": -0.1184,
-      "spy_return": -0.06939999759197235,
-      "active": 0.0087,
+      "month_return": 0.0326,
+      "bench_return": -0.0209,
+      "spy_return": 0.0043,
+      "active": 0.0535,
       "equity": 54788.55,
       "ic": null,
       "extra": {
-        "并集等权": -0.1114
+        "并集等权": 0.0096
       }
     },
     {
@@ -1608,14 +1608,14 @@
       "month": "2018-10",
       "n_hold": 30,
       "turnover": 0.201,
-      "month_return": 0.0364,
-      "bench_return": 0.0073,
-      "spy_return": 0.017899999395012856,
-      "active": 0.0291,
+      "month_return": -0.1097,
+      "bench_return": -0.1184,
+      "spy_return": -0.0694,
+      "active": 0.0087,
       "equity": 48777.07,
       "ic": null,
       "extra": {
-        "并集等权": 0.0296
+        "并集等权": -0.1114
       }
     },
     {
@@ -1623,14 +1623,14 @@
       "month": "2018-11",
       "n_hold": 30,
       "turnover": 0.2042,
-      "month_return": -0.1052,
-      "bench_return": -0.1518,
-      "spy_return": -0.09179999679327011,
-      "active": 0.0466,
+      "month_return": 0.0364,
+      "bench_return": 0.0073,
+      "spy_return": 0.0179,
+      "active": 0.0291,
       "equity": 50554.25,
       "ic": null,
       "extra": {
-        "并集等权": -0.1135
+        "并集等权": 0.0296
       }
     },
     {
@@ -1638,14 +1638,14 @@
       "month": "2018-12",
       "n_hold": 30,
       "turnover": 0.1781,
-      "month_return": 0.13,
-      "bench_return": 0.164,
-      "spy_return": 0.0786999985575676,
-      "active": -0.034,
+      "month_return": -0.1052,
+      "bench_return": -0.1518,
+      "spy_return": -0.0918,
+      "active": 0.0466,
       "equity": 45236.8,
       "ic": null,
       "extra": {
-        "并集等权": 0.1334
+        "并集等权": -0.1135
       }
     },
     {
@@ -1653,14 +1653,14 @@
       "month": "2019-01",
       "n_hold": 30,
       "turnover": 0.2428,
-      "month_return": 0.0348,
-      "bench_return": 0.0635,
-      "spy_return": 0.02969999983906746,
-      "active": -0.0287,
+      "month_return": 0.13,
+      "bench_return": 0.164,
+      "spy_return": 0.0787,
+      "active": -0.034,
       "equity": 51119.19,
       "ic": null,
       "extra": {
-        "并集等权": 0.0458
+        "并集等权": 0.1334
       }
     },
     {
@@ -1668,14 +1668,14 @@
       "month": "2019-02",
       "n_hold": 30,
       "turnover": 0.2429,
-      "month_return": -0.0238,
-      "bench_return": -0.0182,
-      "spy_return": 0.017899999395012856,
-      "active": -0.0056,
+      "month_return": 0.0348,
+      "bench_return": 0.0635,
+      "spy_return": 0.0297,
+      "active": -0.0287,
       "equity": 52899.56,
       "ic": null,
       "extra": {
-        "并集等权": -0.0255
+        "并集等权": 0.0458
       }
     },
     {
@@ -1683,14 +1683,14 @@
       "month": "2019-03",
       "n_hold": 30,
       "turnover": 0.2515,
-      "month_return": 0.0471,
-      "bench_return": 0.033,
-      "spy_return": 0.03929999843239784,
-      "active": 0.0141,
+      "month_return": -0.0238,
+      "bench_return": -0.0182,
+      "spy_return": 0.0179,
+      "active": -0.0056,
       "equity": 51642.55,
       "ic": null,
       "extra": {
-        "并集等权": 0.0371
+        "并集等权": -0.0255
       }
     },
     {
@@ -1698,14 +1698,14 @@
       "month": "2019-04",
       "n_hold": 30,
       "turnover": 0.1825,
-      "month_return": -0.0566,
-      "bench_return": -0.1089,
-      "spy_return": -0.0658000037074089,
-      "active": 0.0523,
+      "month_return": 0.0471,
+      "bench_return": 0.033,
+      "spy_return": 0.0393,
+      "active": 0.0141,
       "equity": 54077.09,
       "ic": null,
       "extra": {
-        "并集等权": -0.0708
+        "并集等权": 0.0371
       }
     },
     {
@@ -1713,14 +1713,14 @@
       "month": "2019-05",
       "n_hold": 30,
       "turnover": 0.3534,
-      "month_return": 0.0858,
-      "bench_return": 0.0817,
-      "spy_return": 0.06889999657869339,
-      "active": 0.0041,
+      "month_return": -0.0566,
+      "bench_return": -0.1089,
+      "spy_return": -0.0658,
+      "active": 0.0523,
       "equity": 51017.72,
       "ic": null,
       "extra": {
-        "并集等权": 0.0738
+        "并集等权": -0.0708
       }
     },
     {
@@ -1728,14 +1728,14 @@
       "month": "2019-06",
       "n_hold": 30,
       "turnover": 0.3102,
-      "month_return": -0.0061,
-      "bench_return": -0.0059,
-      "spy_return": 0.013100000098347664,
-      "active": -0.0002,
+      "month_return": 0.0858,
+      "bench_return": 0.0817,
+      "spy_return": 0.0689,
+      "active": 0.0041,
       "equity": 55394.66,
       "ic": null,
       "extra": {
-        "并集等权": 0.0113
+        "并集等权": 0.0738
       }
     },
     {
@@ -1743,14 +1743,14 @@
       "month": "2019-07",
       "n_hold": 30,
       "turnover": 0.2976,
-      "month_return": -0.0432,
-      "bench_return": -0.0651,
-      "spy_return": -0.01810000091791153,
-      "active": 0.0219,
+      "month_return": -0.0061,
+      "bench_return": -0.0059,
+      "spy_return": 0.0131,
+      "active": -0.0002,
       "equity": 55055.59,
       "ic": null,
       "extra": {
-        "并集等权": -0.0426
+        "并集等权": 0.0113
       }
     },
     {
@@ -1758,14 +1758,14 @@
       "month": "2019-08",
       "n_hold": 30,
       "turnover": 0.3518,
-      "month_return": -0.0434,
-      "bench_return": 0.0396,
-      "spy_return": 0.01720000058412552,
-      "active": -0.083,
+      "month_return": -0.0432,
+      "bench_return": -0.0651,
+      "spy_return": -0.0181,
+      "active": 0.0219,
       "equity": 52676.05,
       "ic": null,
       "extra": {
-        "并集等权": -0.0285
+        "并集等权": -0.0426
       }
     },
     {
@@ -1773,14 +1773,14 @@
       "month": "2019-09",
       "n_hold": 30,
       "turnover": 0.176,
-      "month_return": 0.0545,
-      "bench_return": 0.0158,
-      "spy_return": 0.020400000736117363,
-      "active": 0.0387,
+      "month_return": -0.0434,
+      "bench_return": 0.0396,
+      "spy_return": 0.0172,
+      "active": -0.083,
       "equity": 50392.22,
       "ic": null,
       "extra": {
-        "并集等权": 0.0367
+        "并集等权": -0.0285
       }
     },
     {
@@ -1788,14 +1788,14 @@
       "month": "2019-10",
       "n_hold": 30,
       "turnover": 0.3138,
-      "month_return": 0.075,
-      "bench_return": 0.0505,
-      "spy_return": 0.03400000184774399,
-      "active": 0.0245,
+      "month_return": 0.0545,
+      "bench_return": 0.0158,
+      "spy_return": 0.0204,
+      "active": 0.0387,
       "equity": 53136.11,
       "ic": null,
       "extra": {
-        "并集等权": 0.1066
+        "并集等权": 0.0367
       }
     },
     {
@@ -1803,14 +1803,14 @@
       "month": "2019-11",
       "n_hold": 30,
       "turnover": 0.2927,
-      "month_return": 0.0133,
-      "bench_return": 0.06,
-      "spy_return": 0.028599999845027924,
-      "active": -0.0467,
+      "month_return": 0.075,
+      "bench_return": 0.0505,
+      "spy_return": 0.034,
+      "active": 0.0245,
       "equity": 57123.63,
       "ic": null,
       "extra": {
-        "并集等权": 0.0178
+        "并集等权": 0.1066
       }
     },
     {
@@ -1818,14 +1818,14 @@
       "month": "2019-12",
       "n_hold": 30,
       "turnover": 0.0582,
-      "month_return": -0.0248,
-      "bench_return": -0.0445,
-      "spy_return": -0.0015999999595806003,
-      "active": 0.0197,
+      "month_return": 0.0133,
+      "bench_return": 0.06,
+      "spy_return": 0.0286,
+      "active": -0.0467,
       "equity": 57884.6,
       "ic": null,
       "extra": {
-        "并集等权": -0.0318
+        "并集等权": 0.0178
       }
     },
     {
@@ -1833,14 +1833,14 @@
       "month": "2020-01",
       "n_hold": 30,
       "turnover": 0.3996,
-      "month_return": -0.0698,
-      "bench_return": -0.1048,
-      "spy_return": -0.08410000056028366,
-      "active": 0.035,
+      "month_return": -0.0248,
+      "bench_return": -0.0445,
+      "spy_return": -0.0016,
+      "active": 0.0197,
       "equity": 56451.71,
       "ic": null,
       "extra": {
-        "并集等权": -0.0629
+        "并集等权": -0.0318
       }
     },
     {
@@ -1848,14 +1848,14 @@
       "month": "2020-02",
       "n_hold": 30,
       "turnover": 0.3728,
-      "month_return": -0.1407,
-      "bench_return": -0.2853,
-      "spy_return": -0.1251000016927719,
-      "active": 0.1446,
+      "month_return": -0.0698,
+      "bench_return": -0.1048,
+      "spy_return": -0.0841,
+      "active": 0.035,
       "equity": 52508.98,
       "ic": null,
       "extra": {
-        "并集等权": -0.1678
+        "并集等权": -0.0629
       }
     },
     {
@@ -1863,14 +1863,14 @@
       "month": "2020-03",
       "n_hold": 30,
       "turnover": 0.4487,
-      "month_return": 0.258,
-      "bench_return": 0.2652,
-      "spy_return": 0.12680000066757202,
-      "active": -0.0072,
+      "month_return": -0.1407,
+      "bench_return": -0.2853,
+      "spy_return": -0.1251,
+      "active": 0.1446,
       "equity": 45119.29,
       "ic": null,
       "extra": {
-        "并集等权": 0.1838
+        "并集等权": -0.1678
       }
     },
     {
@@ -1878,14 +1878,14 @@
       "month": "2020-04",
       "n_hold": 30,
       "turnover": 0.3915,
-      "month_return": 0.0734,
-      "bench_return": 0.0917,
-      "spy_return": 0.04529999941587448,
-      "active": -0.0183,
+      "month_return": 0.258,
+      "bench_return": 0.2652,
+      "spy_return": 0.1268,
+      "active": -0.0072,
       "equity": 56760.35,
       "ic": null,
       "extra": {
-        "并集等权": 0.0737
+        "并集等权": 0.1838
       }
     },
     {
@@ -1893,14 +1893,14 @@
       "month": "2020-05",
       "n_hold": 30,
       "turnover": 0.2887,
-      "month_return": 0.078,
-      "bench_return": 0.082,
-      "spy_return": 0.018400000408291817,
-      "active": -0.004,
+      "month_return": 0.0734,
+      "bench_return": 0.0917,
+      "spy_return": 0.0453,
+      "active": -0.0183,
       "equity": 60927.48,
       "ic": null,
       "extra": {
-        "并集等权": 0.0424
+        "并集等权": 0.0737
       }
     },
     {
@@ -1908,14 +1908,14 @@
       "month": "2020-06",
       "n_hold": 30,
       "turnover": 0.3466,
-      "month_return": 0.082,
-      "bench_return": 0.0427,
-      "spy_return": 0.05510000139474869,
-      "active": 0.0393,
+      "month_return": 0.078,
+      "bench_return": 0.082,
+      "spy_return": 0.0184,
+      "active": -0.004,
       "equity": 65679.72,
       "ic": null,
       "extra": {
-        "并集等权": 0.0343
+        "并集等权": 0.0424
       }
     },
     {
@@ -1923,14 +1923,14 @@
       "month": "2020-07",
       "n_hold": 30,
       "turnover": 0.2126,
-      "month_return": 0.1309,
-      "bench_return": 0.0706,
-      "spy_return": 0.07010000199079514,
-      "active": 0.0603,
+      "month_return": 0.082,
+      "bench_return": 0.0427,
+      "spy_return": 0.0551,
+      "active": 0.0393,
       "equity": 71068.51,
       "ic": null,
       "extra": {
-        "并集等权": 0.0332
+        "并集等权": 0.0343
       }
     },
     {
@@ -1938,14 +1938,14 @@
       "month": "2020-08",
       "n_hold": 30,
       "turnover": 0.3188,
-      "month_return": -0.0735,
-      "bench_return": -0.0449,
-      "spy_return": -0.03920000046491623,
-      "active": -0.0286,
+      "month_return": 0.1309,
+      "bench_return": 0.0706,
+      "spy_return": 0.0701,
+      "active": 0.0603,
       "equity": 80370.83,
       "ic": null,
       "extra": {
-        "并集等权": -0.0032
+        "并集等权": 0.0332
       }
     },
     {
@@ -1953,14 +1953,14 @@
       "month": "2020-09",
       "n_hold": 30,
       "turnover": 0.0997,
-      "month_return": -0.0494,
-      "bench_return": 0.0149,
-      "spy_return": -0.027699999511241913,
-      "active": -0.0643,
+      "month_return": -0.0735,
+      "bench_return": -0.0449,
+      "spy_return": -0.0392,
+      "active": -0.0286,
       "equity": 74466.67,
       "ic": null,
       "extra": {
-        "并集等权": -0.0338
+        "并集等权": -0.0032
       }
     },
     {
@@ -1968,14 +1968,14 @@
       "month": "2020-10",
       "n_hold": 30,
       "turnover": 0.1603,
-      "month_return": 0.2599,
-      "bench_return": 0.2791,
-      "spy_return": 0.10750000178813934,
-      "active": -0.0192,
+      "month_return": -0.0494,
+      "bench_return": 0.0149,
+      "spy_return": -0.0277,
+      "active": -0.0643,
       "equity": 70788.26,
       "ic": null,
       "extra": {
-        "并集等权": 0.2666
+        "并集等权": -0.0338
       }
     },
     {
@@ -1983,14 +1983,14 @@
       "month": "2020-11",
       "n_hold": 30,
       "turnover": 0.2925,
-      "month_return": 0.0589,
-      "bench_return": 0.1043,
-      "spy_return": 0.03709999844431877,
-      "active": -0.0454,
+      "month_return": 0.2599,
+      "bench_return": 0.2791,
+      "spy_return": 0.1075,
+      "active": -0.0192,
       "equity": 89182.66,
       "ic": null,
       "extra": {
-        "并集等权": 0.0144
+        "并集等权": 0.2666
       }
     },
     {
@@ -1998,14 +1998,14 @@
       "month": "2020-12",
       "n_hold": 30,
       "turnover": 0.13,
-      "month_return": 0.0708,
-      "bench_return": 0.095,
-      "spy_return": -0.011099999770522118,
-      "active": -0.0242,
+      "month_return": 0.0589,
+      "bench_return": 0.1043,
+      "spy_return": 0.0371,
+      "active": -0.0454,
       "equity": 94436.65,
       "ic": null,
       "extra": {
-        "并集等权": 0.124
+        "并集等权": 0.0144
       }
     },
     {
@@ -2013,14 +2013,14 @@
       "month": "2021-01",
       "n_hold": 30,
       "turnover": 0.0854,
-      "month_return": 0.0088,
-      "bench_return": 0.1035,
-      "spy_return": 0.026100000366568565,
-      "active": -0.0947,
+      "month_return": 0.0708,
+      "bench_return": 0.095,
+      "spy_return": -0.0111,
+      "active": -0.0242,
       "equity": 101118.64,
       "ic": null,
       "extra": {
-        "并集等权": 0.063
+        "并集等权": 0.124
       }
     },
     {
@@ -2028,14 +2028,14 @@
       "month": "2021-02",
       "n_hold": 30,
       "turnover": 0.3032,
-      "month_return": 0.0364,
-      "bench_return": 0.0338,
-      "spy_return": 0.042399998754262924,
-      "active": 0.0026,
+      "month_return": 0.0088,
+      "bench_return": 0.1035,
+      "spy_return": 0.0261,
+      "active": -0.0947,
       "equity": 102009.0,
       "ic": null,
       "extra": {
-        "并集等权": 0.0367
+        "并集等权": 0.063
       }
     },
     {
@@ -2043,14 +2043,14 @@
       "month": "2021-03",
       "n_hold": 30,
       "turnover": 0.3963,
-      "month_return": -0.0051,
-      "bench_return": 0.0234,
-      "spy_return": 0.052400000393390656,
-      "active": -0.0285,
+      "month_return": 0.0364,
+      "bench_return": 0.0338,
+      "spy_return": 0.0424,
+      "active": 0.0026,
       "equity": 105720.73,
       "ic": null,
       "extra": {
-        "并集等权": -0.0119
+        "并集等权": 0.0367
       }
     },
     {
@@ -2058,14 +2058,14 @@
       "month": "2021-04",
       "n_hold": 30,
       "turnover": 0.1885,
-      "month_return": 0.019,
-      "bench_return": 0.0251,
-      "spy_return": 0.005499999970197678,
-      "active": -0.0061,
+      "month_return": -0.0051,
+      "bench_return": 0.0234,
+      "spy_return": 0.0524,
+      "active": -0.0285,
       "equity": 105183.18,
       "ic": null,
       "extra": {
-        "并集等权": 0.0116
+        "并集等权": -0.0119
       }
     },
     {
@@ -2073,14 +2073,14 @@
       "month": "2021-05",
       "n_hold": 30,
       "turnover": 0.3766,
-      "month_return": 0.0125,
-      "bench_return": 0.0283,
-      "spy_return": 0.022199999541044235,
-      "active": -0.0158,
+      "month_return": 0.019,
+      "bench_return": 0.0251,
+      "spy_return": 0.0055,
+      "active": -0.0061,
       "equity": 107178.19,
       "ic": null,
       "extra": {
-        "并集等权": 0.0143
+        "并集等权": 0.0116
       }
     },
     {
@@ -2088,14 +2088,14 @@
       "month": "2021-06",
       "n_hold": 30,
       "turnover": 0.3286,
-      "month_return": -0.0161,
-      "bench_return": -0.0435,
-      "spy_return": 0.022700000554323196,
-      "active": 0.0274,
+      "month_return": 0.0125,
+      "bench_return": 0.0283,
+      "spy_return": 0.0222,
+      "active": -0.0158,
       "equity": 108518.18,
       "ic": null,
       "extra": {
-        "并集等权": -0.0238
+        "并集等权": 0.0143
       }
     },
     {
@@ -2103,14 +2103,14 @@
       "month": "2021-07",
       "n_hold": 30,
       "turnover": 0.1943,
-      "month_return": 0.0655,
-      "bench_return": 0.0339,
-      "spy_return": 0.028999999165534973,
-      "active": 0.0316,
+      "month_return": -0.0161,
+      "bench_return": -0.0435,
+      "spy_return": 0.0227,
+      "active": 0.0274,
       "equity": 106771.31,
       "ic": null,
       "extra": {
-        "并集等权": 0.064
+        "并集等权": -0.0238
       }
     },
     {
@@ -2118,14 +2118,14 @@
       "month": "2021-08",
       "n_hold": 30,
       "turnover": 0.2646,
-      "month_return": -0.0506,
-      "bench_return": -0.0344,
-      "spy_return": -0.047600001096725464,
-      "active": -0.0162,
+      "month_return": 0.0655,
+      "bench_return": 0.0339,
+      "spy_return": 0.029,
+      "active": 0.0316,
       "equity": 113766.37,
       "ic": null,
       "extra": {
-        "并集等权": -0.075
+        "并集等权": 0.064
       }
     },
     {
@@ -2133,14 +2133,14 @@
       "month": "2021-09",
       "n_hold": 30,
       "turnover": 0.056,
-      "month_return": 0.019,
-      "bench_return": 0.0391,
-      "spy_return": 0.06909999996423721,
-      "active": -0.0201,
+      "month_return": -0.0506,
+      "bench_return": -0.0344,
+      "spy_return": -0.0476,
+      "active": -0.0162,
       "equity": 108012.28,
       "ic": null,
       "extra": {
-        "并集等权": 0.0576
+        "并集等权": -0.075
       }
     },
     {
@@ -2148,14 +2148,14 @@
       "month": "2021-10",
       "n_hold": 30,
       "turnover": 0.0929,
-      "month_return": -0.0154,
-      "bench_return": -0.0702,
-      "spy_return": -0.008299999870359898,
-      "active": 0.0548,
+      "month_return": 0.019,
+      "bench_return": 0.0391,
+      "spy_return": 0.0691,
+      "active": -0.0201,
       "equity": 110063.77,
       "ic": null,
       "extra": {
-        "并集等权": -0.0637
+        "并集等权": 0.0576
       }
     },
     {
@@ -2163,14 +2163,14 @@
       "month": "2021-11",
       "n_hold": 30,
       "turnover": 0.303,
-      "month_return": -0.0146,
-      "bench_return": 0.0098,
-      "spy_return": 0.04360000044107437,
-      "active": -0.0244,
+      "month_return": -0.0154,
+      "bench_return": -0.0702,
+      "spy_return": -0.0083,
+      "active": 0.0548,
       "equity": 108364.15,
       "ic": null,
       "extra": {
-        "并集等权": 0.0011
+        "并集等权": -0.0637
       }
     },
     {
@@ -2178,14 +2178,14 @@
       "month": "2021-12",
       "n_hold": 30,
       "turnover": 0.1944,
-      "month_return": -0.0956,
-      "bench_return": -0.1096,
-      "spy_return": -0.05260000005364418,
-      "active": 0.014,
+      "month_return": -0.0146,
+      "bench_return": 0.0098,
+      "spy_return": 0.0436,
+      "active": -0.0244,
       "equity": 106784.13,
       "ic": null,
       "extra": {
-        "并集等权": -0.1095
+        "并集等权": 0.0011
       }
     },
     {
@@ -2193,14 +2193,14 @@
       "month": "2022-01",
       "n_hold": 30,
       "turnover": 0.5689,
-      "month_return": 0.0477,
-      "bench_return": -0.0017,
-      "spy_return": -0.03139999881386757,
-      "active": 0.0494,
+      "month_return": -0.0956,
+      "bench_return": -0.1096,
+      "spy_return": -0.0526,
+      "active": 0.014,
       "equity": 96571.4,
       "ic": null,
       "extra": {
-        "并集等权": 0.0538
+        "并集等权": -0.1095
       }
     },
     {
@@ -2208,14 +2208,14 @@
       "month": "2022-02",
       "n_hold": 30,
       "turnover": 0.2324,
-      "month_return": 0.0863,
-      "bench_return": 0.0374,
-      "spy_return": 0.03579999879002571,
-      "active": 0.0489,
+      "month_return": 0.0477,
+      "bench_return": -0.0017,
+      "spy_return": -0.0314,
+      "active": 0.0494,
       "equity": 101174.2,
       "ic": null,
       "extra": {
-        "并集等权": 0.1016
+        "并集等权": 0.0538
       }
     },
     {
@@ -2223,14 +2223,14 @@
       "month": "2022-03",
       "n_hold": 30,
       "turnover": 0.3238,
-      "month_return": -0.0614,
-      "bench_return": -0.1482,
-      "spy_return": -0.08799999952316284,
-      "active": 0.0868,
+      "month_return": 0.0863,
+      "bench_return": 0.0374,
+      "spy_return": 0.0358,
+      "active": 0.0489,
       "equity": 109907.69,
       "ic": null,
       "extra": {
-        "并集等权": -0.0586
+        "并集等权": 0.1016
       }
     },
     {
@@ -2238,14 +2238,14 @@
       "month": "2022-04",
       "n_hold": 30,
       "turnover": 0.2106,
-      "month_return": 0.0675,
-      "bench_return": -0.0196,
-      "spy_return": 9.999999747378752e-05,
-      "active": 0.0871,
+      "month_return": -0.0614,
+      "bench_return": -0.1482,
+      "spy_return": -0.088,
+      "active": 0.0868,
       "equity": 103155.39,
       "ic": null,
       "extra": {
-        "并集等权": 0.0473
+        "并集等权": -0.0586
       }
     },
     {
@@ -2253,14 +2253,14 @@
       "month": "2022-05",
       "n_hold": 30,
       "turnover": 0.3018,
-      "month_return": -0.1398,
-      "bench_return": -0.1085,
-      "spy_return": -0.08389999717473984,
-      "active": -0.0313,
+      "month_return": 0.0675,
+      "bench_return": -0.0196,
+      "spy_return": 0.0001,
+      "active": 0.0871,
       "equity": 110115.74,
       "ic": null,
       "extra": {
-        "并集等权": -0.1467
+        "并集等权": 0.0473
       }
     },
     {
@@ -2268,14 +2268,14 @@
       "month": "2022-06",
       "n_hold": 30,
       "turnover": 0.141,
-      "month_return": 0.0761,
-      "bench_return": 0.1252,
-      "spy_return": 0.09109999984502792,
-      "active": -0.0491,
+      "month_return": -0.1398,
+      "bench_return": -0.1085,
+      "spy_return": -0.0839,
+      "active": -0.0313,
       "equity": 94717.35,
       "ic": null,
       "extra": {
-        "并集等权": 0.0833
+        "并集等权": -0.1467
       }
     },
     {
@@ -2283,14 +2283,14 @@
       "month": "2022-07",
       "n_hold": 30,
       "turnover": 0.1021,
-      "month_return": -0.0055,
-      "bench_return": -0.0029,
-      "spy_return": -0.042399998754262924,
-      "active": -0.0026,
+      "month_return": 0.0761,
+      "bench_return": 0.1252,
+      "spy_return": 0.0911,
+      "active": -0.0491,
       "equity": 101927.82,
       "ic": null,
       "extra": {
-        "并集等权": -0.0082
+        "并集等权": 0.0833
       }
     },
     {
@@ -2298,14 +2298,14 @@
       "month": "2022-08",
       "n_hold": 30,
       "turnover": 0.1541,
-      "month_return": -0.0888,
-      "bench_return": -0.1554,
-      "spy_return": -0.0934000015258789,
-      "active": 0.0666,
+      "month_return": -0.0055,
+      "bench_return": -0.0029,
+      "spy_return": -0.0424,
+      "active": -0.0026,
       "equity": 101362.99,
       "ic": null,
       "extra": {
-        "并集等权": -0.097
+        "并集等权": -0.0082
       }
     },
     {
@@ -2313,14 +2313,14 @@
       "month": "2022-09",
       "n_hold": 30,
       "turnover": 0.2702,
-      "month_return": 0.1499,
-      "bench_return": 0.1162,
-      "spy_return": 0.07989999651908875,
-      "active": 0.0337,
+      "month_return": -0.0888,
+      "bench_return": -0.1554,
+      "spy_return": -0.0934,
+      "active": 0.0666,
       "equity": 92357.69,
       "ic": null,
       "extra": {
-        "并集等权": 0.1147
+        "并集等权": -0.097
       }
     },
     {
@@ -2328,14 +2328,14 @@
       "month": "2022-10",
       "n_hold": 29,
       "turnover": 0.4213,
-      "month_return": 0.0498,
-      "bench_return": 0.0253,
-      "spy_return": 0.05380000174045563,
-      "active": 0.0245,
+      "month_return": 0.1499,
+      "bench_return": 0.1162,
+      "spy_return": 0.0799,
+      "active": 0.0337,
       "equity": 106203.76,
       "ic": null,
       "extra": {
-        "并集等权": 0.0371
+        "并集等权": 0.1147
       }
     },
     {
@@ -2343,14 +2343,14 @@
       "month": "2022-11",
       "n_hold": 29,
       "turnover": 0.1858,
-      "month_return": -0.0474,
-      "bench_return": -0.0826,
-      "spy_return": -0.05900000035762787,
-      "active": 0.0352,
+      "month_return": 0.0498,
+      "bench_return": 0.0253,
+      "spy_return": 0.0538,
+      "active": 0.0245,
       "equity": 111497.53,
       "ic": null,
       "extra": {
-        "并集等权": -0.0451
+        "并集等权": 0.0371
       }
     },
     {
@@ -2358,14 +2358,14 @@
       "month": "2022-12",
       "n_hold": 30,
       "turnover": 0.3442,
-      "month_return": 0.0537,
-      "bench_return": 0.2079,
-      "spy_return": 0.061799999326467514,
-      "active": -0.1542,
+      "month_return": -0.0474,
+      "bench_return": -0.0826,
+      "spy_return": -0.059,
+      "active": 0.0352,
       "equity": 106211.9,
       "ic": null,
       "extra": {
-        "并集等权": 0.0593
+        "并集等权": -0.0451
       }
     },
     {
@@ -2373,14 +2373,14 @@
       "month": "2023-01",
       "n_hold": 29,
       "turnover": 0.3015,
-      "month_return": -0.0439,
-      "bench_return": -0.0515,
-      "spy_return": -0.026100000366568565,
-      "active": 0.0076,
+      "month_return": 0.0537,
+      "bench_return": 0.2079,
+      "spy_return": 0.0618,
+      "active": -0.1542,
       "equity": 111913.43,
       "ic": null,
       "extra": {
-        "并集等权": -0.0467
+        "并集等权": 0.0593
       }
     },
     {
@@ -2388,14 +2388,14 @@
       "month": "2023-02",
       "n_hold": 29,
       "turnover": 0.2687,
-      "month_return": 0.0099,
-      "bench_return": -0.0804,
-      "spy_return": 0.035100001841783524,
-      "active": 0.0903,
+      "month_return": -0.0439,
+      "bench_return": -0.0515,
+      "spy_return": -0.0261,
+      "active": 0.0076,
       "equity": 107004.15,
       "ic": null,
       "extra": {
-        "并集等权": -0.0134
+        "并集等权": -0.0467
       }
     },
     {
@@ -2403,14 +2403,14 @@
       "month": "2023-03",
       "n_hold": 29,
       "turnover": 0.2779,
-      "month_return": -0.004,
-      "bench_return": -0.0265,
-      "spy_return": 0.014600000344216824,
-      "active": 0.0225,
+      "month_return": 0.0099,
+      "bench_return": -0.0804,
+      "spy_return": 0.0351,
+      "active": 0.0903,
       "equity": 108064.57,
       "ic": null,
       "extra": {
-        "并集等权": 0.0091
+        "并集等权": -0.0134
       }
     },
     {
@@ -2418,14 +2418,14 @@
       "month": "2023-04",
       "n_hold": 30,
       "turnover": 0.373,
-      "month_return": -0.0077,
-      "bench_return": -0.0038,
-      "spy_return": 0.0024999999441206455,
-      "active": -0.0039,
+      "month_return": -0.004,
+      "bench_return": -0.0265,
+      "spy_return": 0.0146,
+      "active": 0.0225,
       "equity": 107629.1,
       "ic": null,
       "extra": {
-        "并集等权": -0.0059
+        "并集等权": 0.0091
       }
     },
     {
@@ -2433,14 +2433,14 @@
       "month": "2023-05",
       "n_hold": 30,
       "turnover": 0.1606,
-      "month_return": 0.0427,
-      "bench_return": 0.0955,
-      "spy_return": 0.06469999998807907,
-      "active": -0.0528,
+      "month_return": -0.0077,
+      "bench_return": -0.0038,
+      "spy_return": 0.0025,
+      "active": -0.0039,
       "equity": 106797.98,
       "ic": null,
       "extra": {
-        "并集等权": 0.0463
+        "并集等权": -0.0059
       }
     },
     {
@@ -2448,14 +2448,14 @@
       "month": "2023-06",
       "n_hold": 30,
       "turnover": 0.4148,
-      "month_return": 0.0567,
-      "bench_return": 0.0792,
-      "spy_return": 0.031099999323487282,
-      "active": -0.0225,
+      "month_return": 0.0427,
+      "bench_return": 0.0955,
+      "spy_return": 0.0647,
+      "active": -0.0528,
       "equity": 111361.15,
       "ic": null,
       "extra": {
-        "并集等权": 0.0496
+        "并集等权": 0.0463
       }
     },
     {
@@ -2463,14 +2463,14 @@
       "month": "2023-07",
       "n_hold": 30,
       "turnover": 0.0281,
-      "month_return": 0.0031,
-      "bench_return": -0.0901,
-      "spy_return": -0.01769999973475933,
-      "active": 0.0932,
+      "month_return": 0.0567,
+      "bench_return": 0.0792,
+      "spy_return": 0.0311,
+      "active": -0.0225,
       "equity": 117679.11,
       "ic": null,
       "extra": {
-        "并集等权": -0.0038
+        "并集等权": 0.0496
       }
     },
     {
@@ -2478,14 +2478,14 @@
       "month": "2023-08",
       "n_hold": 30,
       "turnover": 0.111,
-      "month_return": -0.0462,
-      "bench_return": -0.0931,
-      "spy_return": -0.048700001090765,
-      "active": 0.0469,
+      "month_return": 0.0031,
+      "bench_return": -0.0901,
+      "spy_return": -0.0177,
+      "active": 0.0932,
       "equity": 118039.93,
       "ic": null,
       "extra": {
-        "并集等权": -0.0267
+        "并集等权": -0.0038
       }
     },
     {
@@ -2493,14 +2493,14 @@
       "month": "2023-09",
       "n_hold": 30,
       "turnover": 0.0569,
-      "month_return": -0.054,
-      "bench_return": -0.1048,
-      "spy_return": -0.02199999988079071,
-      "active": 0.0508,
+      "month_return": -0.0462,
+      "bench_return": -0.0931,
+      "spy_return": -0.0487,
+      "active": 0.0469,
       "equity": 112581.25,
       "ic": null,
       "extra": {
-        "并集等权": -0.071
+        "并集等权": -0.0267
       }
     },
     {
@@ -2508,14 +2508,14 @@
       "month": "2023-10",
       "n_hold": 30,
       "turnover": 0.4359,
-      "month_return": 0.0969,
-      "bench_return": 0.1364,
-      "spy_return": 0.08919999748468399,
-      "active": -0.0395,
+      "month_return": -0.054,
+      "bench_return": -0.1048,
+      "spy_return": -0.022,
+      "active": 0.0508,
       "equity": 106501.28,
       "ic": null,
       "extra": {
-        "并集等权": 0.0853
+        "并集等权": -0.071
       }
     },
     {
@@ -2523,14 +2523,14 @@
       "month": "2023-11",
       "n_hold": 30,
       "turnover": 0.1528,
-      "month_return": 0.0765,
-      "bench_return": 0.1729,
-      "spy_return": 0.044199999421834946,
-      "active": -0.0964,
+      "month_return": 0.0969,
+      "bench_return": 0.1364,
+      "spy_return": 0.0892,
+      "active": -0.0395,
       "equity": 116825.85,
       "ic": null,
       "extra": {
-        "并集等权": 0.085
+        "并集等权": 0.0853
       }
     },
     {
@@ -2538,14 +2538,14 @@
       "month": "2023-12",
       "n_hold": 30,
       "turnover": 0.1903,
-      "month_return": 0.0872,
-      "bench_return": -0.051,
-      "spy_return": 0.01590000092983246,
-      "active": 0.1382,
+      "month_return": 0.0765,
+      "bench_return": 0.1729,
+      "spy_return": 0.0442,
+      "active": -0.0964,
       "equity": 125760.25,
       "ic": null,
       "extra": {
-        "并集等权": 0.0094
+        "并集等权": 0.085
       }
     },
     {
@@ -2553,14 +2553,14 @@
       "month": "2024-01",
       "n_hold": 30,
       "turnover": 0.1628,
-      "month_return": 0.1391,
-      "bench_return": 0.0752,
-      "spy_return": 0.05169999971985817,
-      "active": 0.0639,
+      "month_return": 0.0872,
+      "bench_return": -0.051,
+      "spy_return": 0.0159,
+      "active": 0.1382,
       "equity": 136731.44,
       "ic": null,
       "extra": {
-        "并集等权": 0.1267
+        "并集等权": 0.0094
       }
     },
     {
@@ -2568,14 +2568,14 @@
       "month": "2024-02",
       "n_hold": 30,
       "turnover": 0.3269,
-      "month_return": 0.0958,
-      "bench_return": 0.0443,
-      "spy_return": 0.03099999949336052,
-      "active": 0.0515,
+      "month_return": 0.1391,
+      "bench_return": 0.0752,
+      "spy_return": 0.0517,
+      "active": 0.0639,
       "equity": 155754.59,
       "ic": null,
       "extra": {
-        "并集等权": 0.0807
+        "并集等权": 0.1267
       }
     },
     {
@@ -2583,14 +2583,14 @@
       "month": "2024-03",
       "n_hold": 30,
       "turnover": 0.344,
-      "month_return": -0.0741,
-      "bench_return": -0.1018,
-      "spy_return": -0.041600000113248825,
-      "active": 0.0277,
+      "month_return": 0.0958,
+      "bench_return": 0.0443,
+      "spy_return": 0.031,
+      "active": 0.0515,
       "equity": 170680.34,
       "ic": null,
       "extra": {
-        "并集等权": -0.0725
+        "并集等权": 0.0807
       }
     },
     {
@@ -2598,14 +2598,14 @@
       "month": "2024-04",
       "n_hold": 30,
       "turnover": 0.2552,
-      "month_return": 0.0333,
-      "bench_return": 0.0712,
-      "spy_return": 0.04800000041723251,
-      "active": -0.0379,
+      "month_return": -0.0741,
+      "bench_return": -0.1018,
+      "spy_return": -0.0416,
+      "active": 0.0277,
       "equity": 158035.74,
       "ic": null,
       "extra": {
-        "并集等权": 0.054
+        "并集等权": -0.0725
       }
     },
     {
@@ -2613,14 +2613,14 @@
       "month": "2024-05",
       "n_hold": 30,
       "turnover": 0.1727,
-      "month_return": -0.0054,
-      "bench_return": -0.0458,
-      "spy_return": 0.034699998795986176,
-      "active": 0.0404,
+      "month_return": 0.0333,
+      "bench_return": 0.0712,
+      "spy_return": 0.048,
+      "active": -0.0379,
       "equity": 163301.94,
       "ic": null,
       "extra": {
-        "并集等权": -0.0056
+        "并集等权": 0.054
       }
     },
     {
@@ -2628,14 +2628,14 @@
       "month": "2024-06",
       "n_hold": 30,
       "turnover": 0.1577,
-      "month_return": -0.0253,
-      "bench_return": 0.1108,
-      "spy_return": 0.011300000362098217,
-      "active": -0.1361,
+      "month_return": -0.0054,
+      "bench_return": -0.0458,
+      "spy_return": 0.0347,
+      "active": 0.0404,
       "equity": 162417.0,
       "ic": null,
       "extra": {
-        "并集等权": 0.0037
+        "并集等权": -0.0056
       }
     },
     {
@@ -2643,14 +2643,14 @@
       "month": "2024-07",
       "n_hold": 30,
       "turnover": 0.2072,
-      "month_return": 0.0355,
-      "bench_return": -0.0344,
-      "spy_return": 0.02280000038444996,
-      "active": 0.0699,
+      "month_return": -0.0253,
+      "bench_return": 0.1108,
+      "spy_return": 0.0113,
+      "active": -0.1361,
       "equity": 158313.96,
       "ic": null,
       "extra": {
-        "并集等权": 0.0463
+        "并集等权": 0.0037
       }
     },
     {
@@ -2658,14 +2658,14 @@
       "month": "2024-08",
       "n_hold": 30,
       "turnover": 0.3067,
-      "month_return": 0.0192,
-      "bench_return": 0.0103,
-      "spy_return": 0.02019999921321869,
-      "active": 0.0089,
+      "month_return": 0.0355,
+      "bench_return": -0.0344,
+      "spy_return": 0.0228,
+      "active": 0.0699,
       "equity": 163930.44,
       "ic": null,
       "extra": {
-        "并集等权": 0.0298
+        "并集等权": 0.0463
       }
     },
     {
@@ -2673,14 +2673,14 @@
       "month": "2024-09",
       "n_hold": 30,
       "turnover": 0.2086,
-      "month_return": 0.0341,
-      "bench_return": -0.0079,
-      "spy_return": -0.00989999994635582,
-      "active": 0.042,
+      "month_return": 0.0192,
+      "bench_return": 0.0103,
+      "spy_return": 0.0202,
+      "active": 0.0089,
       "equity": 167069.84,
       "ic": null,
       "extra": {
-        "并集等权": 0.0024
+        "并集等权": 0.0298
       }
     },
     {
@@ -2688,14 +2688,14 @@
       "month": "2024-10",
       "n_hold": 30,
       "turnover": 0.2138,
-      "month_return": 0.1467,
-      "bench_return": 0.126,
-      "spy_return": 0.05730000138282776,
-      "active": 0.0207,
+      "month_return": 0.0341,
+      "bench_return": -0.0079,
+      "spy_return": -0.0099,
+      "active": 0.042,
       "equity": 172772.67,
       "ic": null,
       "extra": {
-        "并集等权": 0.1099
+        "并集等权": 0.0024
       }
     },
     {
@@ -2703,14 +2703,14 @@
       "month": "2024-11",
       "n_hold": 30,
       "turnover": 0.2026,
-      "month_return": -0.0839,
-      "bench_return": -0.0569,
-      "spy_return": -0.02500000037252903,
-      "active": -0.027,
+      "month_return": 0.1467,
+      "bench_return": 0.126,
+      "spy_return": 0.0573,
+      "active": 0.0207,
       "equity": 198122.14,
       "ic": null,
       "extra": {
-        "并集等权": -0.0959
+        "并集等权": 0.1099
       }
     },
     {
@@ -2718,14 +2718,14 @@
       "month": "2024-12",
       "n_hold": 30,
       "turnover": 0.2497,
-      "month_return": 0.082,
-      "bench_return": 0.0239,
-      "spy_return": 0.027000000700354576,
-      "active": 0.0581,
+      "month_return": -0.0839,
+      "bench_return": -0.0569,
+      "spy_return": -0.025,
+      "active": -0.027,
       "equity": 181493.49,
       "ic": null,
       "extra": {
-        "并集等权": 0.0547
+        "并集等权": -0.0959
       }
     },
     {
@@ -2733,14 +2733,14 @@
       "month": "2025-01",
       "n_hold": 30,
       "turnover": 0.2064,
-      "month_return": -0.0026,
-      "bench_return": -0.0786,
-      "spy_return": -0.0142000000923872,
-      "active": 0.076,
+      "month_return": 0.082,
+      "bench_return": 0.0239,
+      "spy_return": 0.027,
+      "active": 0.0581,
       "equity": 196370.37,
       "ic": null,
       "extra": {
-        "并集等权": -0.0374
+        "并集等权": 0.0547
       }
     },
     {
@@ -2748,14 +2748,14 @@
       "month": "2025-02",
       "n_hold": 30,
       "turnover": 0.2002,
-      "month_return": -0.0293,
-      "bench_return": -0.1084,
-      "spy_return": -0.057500001043081284,
-      "active": 0.0791,
+      "month_return": -0.0026,
+      "bench_return": -0.0786,
+      "spy_return": -0.0142,
+      "active": 0.076,
       "equity": 195865.4,
       "ic": null,
       "extra": {
-        "并集等权": -0.0285
+        "并集等权": -0.0374
       }
     },
     {
@@ -2763,14 +2763,14 @@
       "month": "2025-03",
       "n_hold": 30,
       "turnover": 0.1208,
-      "month_return": 0.0701,
-      "bench_return": -0.0119,
-      "spy_return": -0.007600000128149986,
-      "active": 0.082,
+      "month_return": -0.0293,
+      "bench_return": -0.1084,
+      "spy_return": -0.0575,
+      "active": 0.0791,
       "equity": 190118.64,
       "ic": null,
       "extra": {
-        "并集等权": 0.0463
+        "并集等权": -0.0285
       }
     },
     {
@@ -2778,14 +2778,14 @@
       "month": "2025-04",
       "n_hold": 30,
       "turnover": 0.1712,
-      "month_return": 0.0907,
-      "bench_return": 0.0977,
-      "spy_return": 0.061500001698732376,
-      "active": -0.007,
+      "month_return": 0.0701,
+      "bench_return": -0.0119,
+      "spy_return": -0.0076,
+      "active": 0.082,
       "equity": 203445.01,
       "ic": null,
       "extra": {
-        "并集等权": 0.0491
+        "并集等权": 0.0463
       }
     },
     {
@@ -2793,14 +2793,14 @@
       "month": "2025-05",
       "n_hold": 30,
       "turnover": 0.1369,
-      "month_return": 0.0346,
-      "bench_return": 0.0816,
-      "spy_return": 0.04960000142455101,
-      "active": -0.047,
+      "month_return": 0.0907,
+      "bench_return": 0.0977,
+      "spy_return": 0.0615,
+      "active": -0.007,
       "equity": 221903.81,
       "ic": null,
       "extra": {
-        "并集等权": 0.0978
+        "并集等权": 0.0491
       }
     },
     {
@@ -2808,14 +2808,14 @@
       "month": "2025-06",
       "n_hold": 30,
       "turnover": 0.2117,
-      "month_return": 0.0294,
-      "bench_return": 0.043,
-      "spy_return": 0.021700000390410423,
-      "active": -0.0136,
+      "month_return": 0.0346,
+      "bench_return": 0.0816,
+      "spy_return": 0.0496,
+      "active": -0.047,
       "equity": 229580.92,
       "ic": null,
       "extra": {
-        "并集等权": 0.0305
+        "并集等权": 0.0978
       }
     },
     {
@@ -2823,14 +2823,14 @@
       "month": "2025-07",
       "n_hold": 30,
       "turnover": 0.1306,
-      "month_return": 0.0555,
-      "bench_return": 0.0897,
-      "spy_return": 0.019099999219179153,
-      "active": -0.0342,
+      "month_return": 0.0294,
+      "bench_return": 0.043,
+      "spy_return": 0.0217,
+      "active": -0.0136,
       "equity": 236338.14,
       "ic": null,
       "extra": {
-        "并集等权": 0.0431
+        "并集等权": 0.0305
       }
     },
     {
@@ -2838,14 +2838,14 @@
       "month": "2025-08",
       "n_hold": 30,
       "turnover": 0.0426,
-      "month_return": 0.0894,
-      "bench_return": 0.0503,
-      "spy_return": 0.03530000150203705,
-      "active": 0.0391,
+      "month_return": 0.0555,
+      "bench_return": 0.0897,
+      "spy_return": 0.0191,
+      "active": -0.0342,
       "equity": 249465.18,
       "ic": null,
       "extra": {
-        "并集等权": 0.0803
+        "并集等权": 0.0431
       }
     },
     {
@@ -2853,14 +2853,14 @@
       "month": "2025-09",
       "n_hold": 30,
       "turnover": 0.1299,
-      "month_return": 0.0403,
-      "bench_return": 0.0141,
-      "spy_return": 0.022700000554323196,
-      "active": 0.0262,
+      "month_return": 0.0894,
+      "bench_return": 0.0503,
+      "spy_return": 0.0353,
+      "active": 0.0391,
       "equity": 271772.46,
       "ic": null,
       "extra": {
-        "并集等权": 0.0746
+        "并集等权": 0.0803
       }
     },
     {
@@ -2868,14 +2868,14 @@
       "month": "2025-10",
       "n_hold": 30,
       "turnover": 0.4735,
-      "month_return": -0.0575,
-      "bench_return": -0.0091,
-      "spy_return": 0.0013000000035390258,
-      "active": -0.0484,
+      "month_return": 0.0403,
+      "bench_return": 0.0141,
+      "spy_return": 0.0227,
+      "active": 0.0262,
       "equity": 282715.53,
       "ic": null,
       "extra": {
-        "并集等权": -0.0716
+        "并集等权": 0.0746
       }
     },
     {
@@ -2883,14 +2883,14 @@
       "month": "2025-11",
       "n_hold": 30,
       "turnover": 0.1773,
-      "month_return": -0.029,
-      "bench_return": -0.0174,
-      "spy_return": -0.0005000000237487257,
-      "active": -0.0116,
+      "month_return": -0.0575,
+      "bench_return": -0.0091,
+      "spy_return": 0.0013,
+      "active": -0.0484,
       "equity": 266453.64,
       "ic": null,
       "extra": {
-        "并集等权": -0.0253
+        "并集等权": -0.0716
       }
     },
     {
@@ -2898,14 +2898,14 @@
       "month": "2025-12",
       "n_hold": 30,
       "turnover": 0.0,
-      "month_return": 0.0,
-      "bench_return": 0.0,
-      "spy_return": 0.0,
-      "active": 0.0,
+      "month_return": -0.029,
+      "bench_return": -0.0174,
+      "spy_return": -0.0005,
+      "active": -0.0116,
       "equity": 258720.51,
       "ic": null,
       "extra": {
-        "并集等权": 0.0
+        "并集等权": -0.0253
       }
     }
   ],
@@ -261347,483 +261347,483 @@
   "calendar": [
     {
       "date": "2016-01-29",
-      "value": 0.03
+      "value": -6.44
     },
     {
       "date": "2016-02-29",
-      "value": 6.74
+      "value": 0.03
     },
     {
       "date": "2016-03-31",
-      "value": 4.01
+      "value": 6.74
     },
     {
       "date": "2016-04-29",
-      "value": 2.12
+      "value": 4.01
     },
     {
       "date": "2016-05-31",
-      "value": -0.62
+      "value": 2.12
     },
     {
       "date": "2016-06-30",
-      "value": 4.14
+      "value": -0.62
     },
     {
       "date": "2016-07-29",
-      "value": -2.95
+      "value": 4.14
     },
     {
       "date": "2016-08-31",
-      "value": 2.34
+      "value": -2.95
     },
     {
       "date": "2016-09-30",
-      "value": -0.31
+      "value": 2.34
     },
     {
       "date": "2016-10-31",
-      "value": 6.15
+      "value": -0.31
     },
     {
       "date": "2016-11-30",
-      "value": 4.21
+      "value": 6.15
     },
     {
       "date": "2016-12-30",
-      "value": 2.63
+      "value": 4.21
     },
     {
       "date": "2017-01-31",
-      "value": 2.16
+      "value": 2.63
     },
     {
       "date": "2017-02-28",
-      "value": -0.89
+      "value": 2.16
     },
     {
       "date": "2017-03-31",
-      "value": -1.81
+      "value": -0.89
     },
     {
       "date": "2017-04-28",
-      "value": 3.06
+      "value": -1.81
     },
     {
       "date": "2017-05-31",
-      "value": 2.05
+      "value": 3.06
     },
     {
       "date": "2017-06-30",
-      "value": 6.09
+      "value": 2.05
     },
     {
       "date": "2017-07-31",
-      "value": 4.18
+      "value": 6.09
     },
     {
       "date": "2017-08-31",
-      "value": 4.73
+      "value": 4.18
     },
     {
       "date": "2017-09-29",
-      "value": 3.99
+      "value": 4.73
     },
     {
       "date": "2017-10-31",
-      "value": 3.31
+      "value": 3.99
     },
     {
       "date": "2017-11-30",
-      "value": -0.91
+      "value": 3.31
     },
     {
       "date": "2017-12-29",
-      "value": 8.56
+      "value": -0.91
     },
     {
       "date": "2018-01-31",
-      "value": -4.72
+      "value": 8.56
     },
     {
       "date": "2018-02-28",
-      "value": -0.49
+      "value": -4.72
     },
     {
       "date": "2018-03-29",
-      "value": -0.02
+      "value": -0.49
     },
     {
       "date": "2018-04-30",
-      "value": 2.91
+      "value": -0.02
     },
     {
       "date": "2018-05-31",
-      "value": -2.36
+      "value": 2.91
     },
     {
       "date": "2018-06-29",
-      "value": 3.08
+      "value": -2.36
     },
     {
       "date": "2018-07-31",
-      "value": 4.34
+      "value": 3.08
     },
     {
       "date": "2018-08-31",
-      "value": 3.26
+      "value": 4.34
     },
     {
       "date": "2018-09-28",
-      "value": -10.97
+      "value": 3.26
     },
     {
       "date": "2018-10-31",
-      "value": 3.64
+      "value": -10.97
     },
     {
       "date": "2018-11-30",
-      "value": -10.52
-    },
-    {
-      "date": "2018-12-31",
-      "value": 13.0
-    },
-    {
-      "date": "2019-01-31",
-      "value": 3.48
-    },
-    {
-      "date": "2019-02-28",
-      "value": -2.38
-    },
-    {
-      "date": "2019-03-29",
-      "value": 4.71
-    },
-    {
-      "date": "2019-04-30",
-      "value": -5.66
-    },
-    {
-      "date": "2019-05-31",
-      "value": 8.58
-    },
-    {
-      "date": "2019-06-28",
-      "value": -0.61
-    },
-    {
-      "date": "2019-07-31",
-      "value": -4.32
-    },
-    {
-      "date": "2019-08-30",
-      "value": -4.34
-    },
-    {
-      "date": "2019-09-30",
-      "value": 5.45
-    },
-    {
-      "date": "2019-10-31",
-      "value": 7.5
-    },
-    {
-      "date": "2019-11-29",
-      "value": 1.33
-    },
-    {
-      "date": "2019-12-31",
-      "value": -2.48
-    },
-    {
-      "date": "2020-01-31",
-      "value": -6.98
-    },
-    {
-      "date": "2020-02-28",
-      "value": -14.07
-    },
-    {
-      "date": "2020-03-31",
-      "value": 25.8
-    },
-    {
-      "date": "2020-04-30",
-      "value": 7.34
-    },
-    {
-      "date": "2020-05-29",
-      "value": 7.8
-    },
-    {
-      "date": "2020-06-30",
-      "value": 8.2
-    },
-    {
-      "date": "2020-07-31",
-      "value": 13.09
-    },
-    {
-      "date": "2020-08-31",
-      "value": -7.35
-    },
-    {
-      "date": "2020-09-30",
-      "value": -4.94
-    },
-    {
-      "date": "2020-10-30",
-      "value": 25.99
-    },
-    {
-      "date": "2020-11-30",
-      "value": 5.89
-    },
-    {
-      "date": "2020-12-31",
-      "value": 7.08
-    },
-    {
-      "date": "2021-01-29",
-      "value": 0.88
-    },
-    {
-      "date": "2021-02-26",
       "value": 3.64
     },
     {
-      "date": "2021-03-31",
-      "value": -0.51
+      "date": "2018-12-31",
+      "value": -10.52
     },
     {
-      "date": "2021-04-30",
-      "value": 1.9
+      "date": "2019-01-31",
+      "value": 13.0
     },
     {
-      "date": "2021-05-28",
-      "value": 1.25
+      "date": "2019-02-28",
+      "value": 3.48
     },
     {
-      "date": "2021-06-30",
-      "value": -1.61
+      "date": "2019-03-29",
+      "value": -2.38
     },
     {
-      "date": "2021-07-30",
-      "value": 6.55
+      "date": "2019-04-30",
+      "value": 4.71
     },
     {
-      "date": "2021-08-31",
-      "value": -5.06
+      "date": "2019-05-31",
+      "value": -5.66
     },
     {
-      "date": "2021-09-30",
-      "value": 1.9
+      "date": "2019-06-28",
+      "value": 8.58
     },
     {
-      "date": "2021-10-29",
-      "value": -1.54
+      "date": "2019-07-31",
+      "value": -0.61
     },
     {
-      "date": "2021-11-30",
-      "value": -1.46
+      "date": "2019-08-30",
+      "value": -4.32
     },
     {
-      "date": "2021-12-31",
-      "value": -9.56
+      "date": "2019-09-30",
+      "value": -4.34
     },
     {
-      "date": "2022-01-31",
-      "value": 4.77
+      "date": "2019-10-31",
+      "value": 5.45
     },
     {
-      "date": "2022-02-28",
-      "value": 8.63
+      "date": "2019-11-29",
+      "value": 7.5
     },
     {
-      "date": "2022-03-31",
-      "value": -6.14
+      "date": "2019-12-31",
+      "value": 1.33
     },
     {
-      "date": "2022-04-29",
-      "value": 6.75
+      "date": "2020-01-31",
+      "value": -2.48
     },
     {
-      "date": "2022-05-31",
-      "value": -13.98
+      "date": "2020-02-28",
+      "value": -6.98
     },
     {
-      "date": "2022-06-30",
-      "value": 7.61
+      "date": "2020-03-31",
+      "value": -14.07
     },
     {
-      "date": "2022-07-29",
-      "value": -0.55
+      "date": "2020-04-30",
+      "value": 25.8
     },
     {
-      "date": "2022-08-31",
-      "value": -8.88
+      "date": "2020-05-29",
+      "value": 7.34
     },
     {
-      "date": "2022-09-30",
-      "value": 14.99
+      "date": "2020-06-30",
+      "value": 7.8
     },
     {
-      "date": "2022-10-31",
-      "value": 4.98
-    },
-    {
-      "date": "2022-11-30",
-      "value": -4.74
-    },
-    {
-      "date": "2022-12-30",
-      "value": 5.37
-    },
-    {
-      "date": "2023-01-31",
-      "value": -4.39
-    },
-    {
-      "date": "2023-02-28",
-      "value": 0.99
-    },
-    {
-      "date": "2023-03-31",
-      "value": -0.4
-    },
-    {
-      "date": "2023-04-28",
-      "value": -0.77
-    },
-    {
-      "date": "2023-05-31",
-      "value": 4.27
-    },
-    {
-      "date": "2023-06-30",
-      "value": 5.67
-    },
-    {
-      "date": "2023-07-31",
-      "value": 0.31
-    },
-    {
-      "date": "2023-08-31",
-      "value": -4.62
-    },
-    {
-      "date": "2023-09-29",
-      "value": -5.4
-    },
-    {
-      "date": "2023-10-31",
-      "value": 9.69
-    },
-    {
-      "date": "2023-11-30",
-      "value": 7.65
-    },
-    {
-      "date": "2023-12-29",
-      "value": 8.72
-    },
-    {
-      "date": "2024-01-31",
-      "value": 13.91
-    },
-    {
-      "date": "2024-02-29",
-      "value": 9.58
-    },
-    {
-      "date": "2024-03-28",
-      "value": -7.41
-    },
-    {
-      "date": "2024-04-30",
-      "value": 3.33
-    },
-    {
-      "date": "2024-05-31",
-      "value": -0.54
-    },
-    {
-      "date": "2024-06-28",
-      "value": -2.53
-    },
-    {
-      "date": "2024-07-31",
-      "value": 3.55
-    },
-    {
-      "date": "2024-08-30",
-      "value": 1.92
-    },
-    {
-      "date": "2024-09-30",
-      "value": 3.41
-    },
-    {
-      "date": "2024-10-31",
-      "value": 14.67
-    },
-    {
-      "date": "2024-11-29",
-      "value": -8.39
-    },
-    {
-      "date": "2024-12-31",
+      "date": "2020-07-31",
       "value": 8.2
     },
     {
+      "date": "2020-08-31",
+      "value": 13.09
+    },
+    {
+      "date": "2020-09-30",
+      "value": -7.35
+    },
+    {
+      "date": "2020-10-30",
+      "value": -4.94
+    },
+    {
+      "date": "2020-11-30",
+      "value": 25.99
+    },
+    {
+      "date": "2020-12-31",
+      "value": 5.89
+    },
+    {
+      "date": "2021-01-29",
+      "value": 7.08
+    },
+    {
+      "date": "2021-02-26",
+      "value": 0.88
+    },
+    {
+      "date": "2021-03-31",
+      "value": 3.64
+    },
+    {
+      "date": "2021-04-30",
+      "value": -0.51
+    },
+    {
+      "date": "2021-05-28",
+      "value": 1.9
+    },
+    {
+      "date": "2021-06-30",
+      "value": 1.25
+    },
+    {
+      "date": "2021-07-30",
+      "value": -1.61
+    },
+    {
+      "date": "2021-08-31",
+      "value": 6.55
+    },
+    {
+      "date": "2021-09-30",
+      "value": -5.06
+    },
+    {
+      "date": "2021-10-29",
+      "value": 1.9
+    },
+    {
+      "date": "2021-11-30",
+      "value": -1.54
+    },
+    {
+      "date": "2021-12-31",
+      "value": -1.46
+    },
+    {
+      "date": "2022-01-31",
+      "value": -9.56
+    },
+    {
+      "date": "2022-02-28",
+      "value": 4.77
+    },
+    {
+      "date": "2022-03-31",
+      "value": 8.63
+    },
+    {
+      "date": "2022-04-29",
+      "value": -6.14
+    },
+    {
+      "date": "2022-05-31",
+      "value": 6.75
+    },
+    {
+      "date": "2022-06-30",
+      "value": -13.98
+    },
+    {
+      "date": "2022-07-29",
+      "value": 7.61
+    },
+    {
+      "date": "2022-08-31",
+      "value": -0.55
+    },
+    {
+      "date": "2022-09-30",
+      "value": -8.88
+    },
+    {
+      "date": "2022-10-31",
+      "value": 14.99
+    },
+    {
+      "date": "2022-11-30",
+      "value": 4.98
+    },
+    {
+      "date": "2022-12-30",
+      "value": -4.74
+    },
+    {
+      "date": "2023-01-31",
+      "value": 5.37
+    },
+    {
+      "date": "2023-02-28",
+      "value": -4.39
+    },
+    {
+      "date": "2023-03-31",
+      "value": 0.99
+    },
+    {
+      "date": "2023-04-28",
+      "value": -0.4
+    },
+    {
+      "date": "2023-05-31",
+      "value": -0.77
+    },
+    {
+      "date": "2023-06-30",
+      "value": 4.27
+    },
+    {
+      "date": "2023-07-31",
+      "value": 5.67
+    },
+    {
+      "date": "2023-08-31",
+      "value": 0.31
+    },
+    {
+      "date": "2023-09-29",
+      "value": -4.62
+    },
+    {
+      "date": "2023-10-31",
+      "value": -5.4
+    },
+    {
+      "date": "2023-11-30",
+      "value": 9.69
+    },
+    {
+      "date": "2023-12-29",
+      "value": 7.65
+    },
+    {
+      "date": "2024-01-31",
+      "value": 8.72
+    },
+    {
+      "date": "2024-02-29",
+      "value": 13.91
+    },
+    {
+      "date": "2024-03-28",
+      "value": 9.58
+    },
+    {
+      "date": "2024-04-30",
+      "value": -7.41
+    },
+    {
+      "date": "2024-05-31",
+      "value": 3.33
+    },
+    {
+      "date": "2024-06-28",
+      "value": -0.54
+    },
+    {
+      "date": "2024-07-31",
+      "value": -2.53
+    },
+    {
+      "date": "2024-08-30",
+      "value": 3.55
+    },
+    {
+      "date": "2024-09-30",
+      "value": 1.92
+    },
+    {
+      "date": "2024-10-31",
+      "value": 3.41
+    },
+    {
+      "date": "2024-11-29",
+      "value": 14.67
+    },
+    {
+      "date": "2024-12-31",
+      "value": -8.39
+    },
+    {
       "date": "2025-01-31",
-      "value": -0.26
+      "value": 8.2
     },
     {
       "date": "2025-02-28",
-      "value": -2.93
+      "value": -0.26
     },
     {
       "date": "2025-03-31",
-      "value": 7.01
+      "value": -2.93
     },
     {
       "date": "2025-04-30",
-      "value": 9.07
+      "value": 7.01
     },
     {
       "date": "2025-05-30",
-      "value": 3.46
+      "value": 9.07
     },
     {
       "date": "2025-06-30",
-      "value": 2.94
+      "value": 3.46
     },
     {
       "date": "2025-07-31",
-      "value": 5.55
+      "value": 2.94
     },
     {
       "date": "2025-08-29",
-      "value": 8.94
+      "value": 5.55
     },
     {
       "date": "2025-09-30",
-      "value": 4.03
+      "value": 8.94
     },
     {
       "date": "2025-10-31",
-      "value": -5.75
+      "value": 4.03
     },
     {
       "date": "2025-11-28",
-      "value": -2.9
+      "value": -5.75
     },
     {
       "date": "2025-12-31",
-      "value": 0.0
+      "value": -2.9
     }
   ],
   "risk": {
