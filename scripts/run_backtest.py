@@ -19,12 +19,18 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from mf.backtest.engine import run_backtest  # noqa: E402
+from mf.backtest.engine import (  # noqa: E402
+    BacktestResult,
+    run_backtest,
+    summarize_performance,
+)
+from mf.backtest.sleeves import build_universe, run_sleeve_book  # noqa: E402
 from mf.dashboard_data import build_dashboard_payload, write_snapshots  # noqa: E402
 from mf.regime import (  # noqa: E402
     attach_market_regime,
     attach_market_regime_from_crsp,
 )
+from mf.data.crsp import month_end_sessions  # noqa: E402
 from mf.data.loader import (  # noqa: E402
     latest_sector,
     load_crsp_compustat,
@@ -131,6 +137,49 @@ def export_holdings(result, factors, score, md, reports: Path, top_n: int = 20) 
     return detail
 
 
+def sleeve_to_result(book, returns, tradable, *, initial_capital: float) -> BacktestResult:
+    """Adapt a union ``SleeveBook`` into the ``BacktestResult`` shape the dashboard expects."""
+    daily_ret = book.daily["portfolio"]
+    equity = (1.0 + daily_ret).cumprod() * initial_capital
+
+    daily_w = pd.DataFrame(0.0, index=returns.index, columns=returns.columns)
+    sdates = pd.DatetimeIndex(sorted(book.signal_dates))
+    ret_idx = daily_ret.index
+    for i, dt in enumerate(sdates):
+        rows = book.holdings[book.holdings["signal_date"] == dt]
+        if rows.empty:
+            continue
+        nxt = sdates[i + 1] if i + 1 < len(sdates) else None
+        hold_idx = (ret_idx[(ret_idx >= dt) & (ret_idx < nxt)]
+                    if nxt is not None else ret_idx[ret_idx >= dt])
+        for permno, weight in zip(rows["permno"], rows["weight"]):
+            if permno in daily_w.columns:
+                daily_w.loc[hold_idx, permno] = float(weight)
+
+    turnover = pd.Series(0.0, index=returns.index)
+    for dt in sdates:
+        if dt in book.turnover.index:
+            turnover.loc[dt] = float(book.turnover.loc[dt, "portfolio"])
+
+    # equal-weight universe benchmark, rebalanced on the same month-end sessions
+    bench_w = pd.DataFrame(np.nan, index=sdates, columns=returns.columns)
+    for dt in sdates:
+        if dt in tradable.index:
+            members = tradable.loc[dt]
+            members = members[members.fillna(False)].index
+            if len(members):
+                bench_w.loc[dt, members] = 1.0 / len(members)
+    bench_w = bench_w.reindex(returns.index).ffill().fillna(0.0)
+    ew = (bench_w.shift(1).fillna(0.0) * returns.fillna(0.0)).sum(axis=1)
+    benchmark = (1.0 + ew).cumprod() * initial_capital
+
+    stats = summarize_performance(daily_ret, equity, turnover, None, ew)
+    return BacktestResult(
+        returns=daily_ret, equity=equity, weights=daily_w, turnover=turnover,
+        stats=stats, benchmark=benchmark, ic=None,
+    )
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Build factors and run the monthly backtest.")
     parser.add_argument("--factors", default="",
@@ -147,6 +196,9 @@ def main(argv: list[str] | None = None) -> None:
                         help="disable the drawdown circuit breaker (cleaner factor comparison)")
     parser.add_argument("--link", default="auto", choices=["auto", "ccm", "cusip"],
                         help="gvkey->permno bridge: auto (CCM if present), ccm, or cusip")
+    parser.add_argument("--union", action="store_true",
+                        help="per-factor top-10 union book, cap-weighted (momentum/low_vol/value), "
+                             "instead of the composite top-N")
     args = parser.parse_args(argv)
 
     cfg = yaml.safe_load((ROOT / "config" / "default.yaml").read_text(encoding="utf-8"))
@@ -183,6 +235,10 @@ def main(argv: list[str] | None = None) -> None:
     unknown = set(enabled) - {"momentum", "low_vol", "value", "quality"}
     if unknown:
         raise SystemExit(f"unknown factors: {sorted(unknown)}")
+    if args.union:
+        enabled = [f for f in enabled if f != "quality"]
+        if len(enabled) < 2:
+            raise SystemExit("--union needs at least two factors")
     print(f"Factors: {', '.join(enabled)}")
 
     factors: dict[str, pd.DataFrame] = {}
@@ -216,30 +272,10 @@ def main(argv: list[str] | None = None) -> None:
             min_years=fcfg["quality"]["min_years_for_cagr"],
         )
 
-    weights = {k: v for k, v in fcfg["combine"]["weights"].items() if k in factors}
-    missing = set(factors) - set(weights)
-    if missing:
-        raise SystemExit(f"combine.weights has no entry for: {sorted(missing)}")
-    min_coverage = float(fcfg["combine"].get("min_coverage", 1.0))
-    score = combine_factors(factors, weights, min_coverage=min_coverage)
-    coverage = score.notna().sum(axis=1) / len(score.columns)
-    print(f"Composite score: {min_coverage:.0%} coverage gate -> "
-          f"{coverage.mean():.1%} of names scored per date "
-          f"({coverage.iloc[-1]:.1%} on {score.index[-1].date()})")
-
-    # rows before md.start exist only to warm up the 12-month windows
-    if md.start is not None:
-        factors = {k: v.loc[v.index >= md.start] for k, v in factors.items()}
-        score = score.loc[score.index >= md.start]
-
-    # persist factor panels at month ends only: a daily panel is ~150 MB per
-    # factor on a 9k-name universe and nothing downstream needs the daily grid
+    pcfg = cfg["portfolio"]
+    rcfg = cfg["risk"]
     processed = ROOT / cfg["data"]["processed_dir"]
     processed.mkdir(parents=True, exist_ok=True)
-    for name, panel in {**factors, "combined": score}.items():
-        months = pd.DatetimeIndex(panel.index).to_period("M")
-        month_end = panel.groupby(months).tail(1)
-        month_end.to_parquet(processed / f"{name}{args.tag}.parquet")
 
     # the price floor must be checked on traded prices: md.close is a
     # returns-compounded index for CRSP and would let $3 stocks through
@@ -252,25 +288,87 @@ def main(argv: list[str] | None = None) -> None:
         min_history_days=cfg["universe"]["min_history_days"],
     )
 
-    print("Running backtest...")
-    pcfg = cfg["portfolio"]
-    rcfg = cfg["risk"]
-    result = run_backtest(
-        score,
-        md.returns,
-        tradable,
-        sector=md.sector,
-        long_pct=pcfg["long_pct"],
-        weighting=pcfg["weighting"],
-        max_name_weight=pcfg["max_name_weight"],
-        max_sector_weight=pcfg["max_sector_weight"],
-        min_names=pcfg["min_names"],
-        n_names=pcfg.get("n_names"),
-        cost_bps_one_way=rcfg["cost_bps_one_way"],
-        vol_target=rcfg.get("vol_target"),
-        drawdown_halt=rcfg.get("drawdown_halt"),
-        initial_capital=cfg["backtest"]["initial_capital"],
-    )
+    if args.union:
+        # per-factor top-10 union, cap-weighted: each sleeve keeps its strongest
+        # names instead of diluting them into one composite rank. Matches the
+        # reports/long30_union construction (24.8% CAGR, Sharpe 0.98 vs SPY).
+        u_start = pd.Timestamp(cfg["data"]["crsp"]["start"])
+        u_end = pd.Timestamp(cfg["data"]["crsp"]["end"])
+        signal_start = (u_start.to_period("M") - 1).to_timestamp(how="end").normalize()
+        signal_dates = month_end_sessions(md.returns.index)
+        signal_dates = signal_dates[(signal_dates >= signal_start) & (signal_dates <= u_end)]
+        signal_dates = signal_dates[signal_dates < md.returns.index[-1]]
+        pool_mask = build_universe(tradable, md.market_cap, signal_dates, 1000)
+        print("Running union backtest (per-factor top-10, cap-weighted)...")
+        book = run_sleeve_book(
+            factors, md.returns, tradable,
+            universe=pool_mask, market_cap=md.market_cap, signal_dates=signal_dates,
+            n_per_factor=10, weighting="cap",
+            cost_bps_one_way=rcfg["cost_bps_one_way"],
+            first_hold_date=u_start,
+        )
+        panel_score = (book.holdings.pivot_table(index="signal_date", columns="permno",
+                                                 values="weight", fill_value=0.0)
+                       .sort_index())
+        panel_score.index.name = "date"
+        # rows before md.start exist only to warm up the 12-month windows
+        if md.start is not None:
+            factors = {k: v.loc[v.index >= md.start] for k, v in factors.items()}
+        for name, panel in {**factors, "combined": panel_score}.items():
+            months = pd.DatetimeIndex(panel.index).to_period("M")
+            month_end = panel.groupby(months).tail(1)
+            month_end.to_parquet(processed / f"{name}{args.tag}.parquet")
+        result = sleeve_to_result(book, md.returns, tradable,
+                                  initial_capital=cfg["backtest"]["initial_capital"])
+        # the dashboard "combined" rank shows the held book at each month end
+        # (not the signal-day weights), so it lines up with the holdings table
+        invested = result.weights.sum(axis=1)
+        invested = invested[invested > 0]
+        month_ends = (pd.Series(invested.index, index=invested.index)
+                      .groupby(invested.index.to_period("M")).max())
+        score = result.weights.loc[month_ends.values]
+        score = score.loc[(score > 0).any(axis=1)]
+        weights = {f: round(1.0 / len(enabled), 3) for f in enabled}
+        min_coverage = 1.0
+    else:
+        weights = {k: v for k, v in fcfg["combine"]["weights"].items() if k in factors}
+        missing = set(factors) - set(weights)
+        if missing:
+            raise SystemExit(f"combine.weights has no entry for: {sorted(missing)}")
+        min_coverage = float(fcfg["combine"].get("min_coverage", 1.0))
+        score = combine_factors(factors, weights, min_coverage=min_coverage)
+        coverage = score.notna().sum(axis=1) / len(score.columns)
+        print(f"Composite score: {min_coverage:.0%} coverage gate -> "
+              f"{coverage.mean():.1%} of names scored per date "
+              f"({coverage.iloc[-1]:.1%} on {score.index[-1].date()})")
+
+        # rows before md.start exist only to warm up the 12-month windows
+        if md.start is not None:
+            factors = {k: v.loc[v.index >= md.start] for k, v in factors.items()}
+            score = score.loc[score.index >= md.start]
+
+        for name, panel in {**factors, "combined": score}.items():
+            months = pd.DatetimeIndex(panel.index).to_period("M")
+            month_end = panel.groupby(months).tail(1)
+            month_end.to_parquet(processed / f"{name}{args.tag}.parquet")
+
+        print("Running backtest...")
+        result = run_backtest(
+            score,
+            md.returns,
+            tradable,
+            sector=md.sector,
+            long_pct=pcfg["long_pct"],
+            weighting=pcfg["weighting"],
+            max_name_weight=pcfg["max_name_weight"],
+            max_sector_weight=pcfg["max_sector_weight"],
+            min_names=pcfg["min_names"],
+            n_names=pcfg.get("n_names"),
+            cost_bps_one_way=rcfg["cost_bps_one_way"],
+            vol_target=rcfg.get("vol_target"),
+            drawdown_halt=rcfg.get("drawdown_halt"),
+            initial_capital=cfg["backtest"]["initial_capital"],
+        )
 
     # outputs
     eq = pd.DataFrame(
@@ -428,7 +526,7 @@ def main(argv: list[str] | None = None) -> None:
             universe=universe,
             rebalance=pcfg["rebalance"],
             long_pct=pcfg["long_pct"],
-            weighting=pcfg["weighting"],
+            weighting="union-cap" if args.union else pcfg["weighting"],
             max_name_weight=pcfg["max_name_weight"],
             drawdown_halt=rcfg.get("drawdown_halt"),
             max_rows_per_month=cfg["backtest"].get("dashboard_rows_per_month"),
