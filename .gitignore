@@ -22,6 +22,7 @@ reports/crsp*/
 # scratch and local tooling
 .tmp/
 .idea/
+~$*
 
 # data/processed artifacts are tracked; the binaries go through Git LFS
 # (.gitattributes). This rule must sit after "*.parquet" to take effect.

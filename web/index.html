@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>多因子回测看板 · DJIA-30</title>
+    <title>多因子回测看板</title>
     <meta
       name="description"
-      content="DJIA-30 多因子样本回测的静态看板：净值曲线、绩效、月度持仓与因子排序。"
+      content="多因子样本回测的静态看板：净值曲线、绩效、月度持仓与因子排序。"
     />
     <meta name="theme-color" content="#1c1915" />
     <!-- Project Pages lives at /multifactor_quant/; keep these URLs relative to this file. -->
@@ -100,13 +100,13 @@
           <h2 id="risk-heading">组合风险</h2>
         </div>
         <p class="hint" id="risk-hint">
-          由同一份样本回测的日收益和净值计算，无风险利率按 0。不是另一套策略。
+          由同一份样本回测的月收益与月末净值计算，Sharpe 分子扣除 1M T-bill（缺失时按 0）。不是另一套策略。
         </p>
         <div class="metrics" id="risk-metrics"></div>
         <dl class="props" id="risk-props"></dl>
         <h3 class="subhead">回撤曲线</h3>
         <p class="hint">
-          纵轴为相对历史峰值的回撤（%）。峰值按日净值滚动计算，曲线取每月最后一个交易日。
+          纵轴为相对历史峰值的回撤（%）。峰值按月末净值滚动计算，曲线取每月最后一个交易日。
         </p>
         <div class="chart-box chart-box-sm">
           <canvas id="drawdown-chart" aria-label="策略相对峰值的回撤曲线"></canvas>
@@ -148,6 +148,7 @@
               <thead>
                 <tr>
                   <th scope="col">代码</th>
+                  <th scope="col">名称</th>
                   <th scope="col" class="num">权重</th>
                   <th scope="col" class="num">合成分</th>
                   <th scope="col" class="num">价格</th>
@@ -171,6 +172,7 @@
                 <tr>
                   <th scope="col" class="num">排名</th>
                   <th scope="col">代码</th>
+                  <th scope="col">名称</th>
                   <th scope="col" class="num">分数</th>
                   <th scope="col">持仓</th>
                   <th scope="col">行业</th>
@@ -248,6 +250,6 @@ python scripts/export_dashboard_data.py</code></pre>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-    <script src="app.js"></script>
+    <script src="app.js?v=20261208e"></script>
   </body>
 </html>

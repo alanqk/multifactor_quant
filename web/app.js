@@ -8,10 +8,18 @@
     ["momentum", "动量"],
     ["low_vol", "低波动"],
     ["value", "价值"],
-    ["quality", "质量"],
   ];
 
   const MONTH_NAMES = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+
+  // colours for snapshot-defined comparison lines (equity / monthly bars)
+  const EXTRA_COLORS = ["#8a5a2a", "#6b4c9a", "#2a7a8a", "#9c3b2e"];
+  const EXTRA_FILLS = [
+    "rgba(138, 90, 42, 0.55)",
+    "rgba(107, 76, 154, 0.55)",
+    "rgba(42, 122, 138, 0.55)",
+    "rgba(156, 59, 46, 0.55)",
+  ];
 
   const $ = (sel) => document.querySelector(sel);
 
@@ -53,7 +61,7 @@
   async function init() {
     try {
       const url = new URL("data/dash_data.json", document.baseURI);
-      const res = await fetch(url);
+      const res = await fetch(url, { cache: "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status + " " + url.pathname);
       const raw = await res.json();
       DATA = normalize(raw);
@@ -150,12 +158,20 @@
   }
 
   function renderMetrics() {
-    const s = DATA.stats;
+    const s = DATA.stats || {};
+    const r = DATA.risk || {};
+    // headline cards follow the monthly risk block so they agree with the
+    // drawdown curve below them (daily figures live under *_daily in risk)
+    const pick = (key) => (r[key] == null ? s[key] : r[key]);
+    const cagr = pick("cagr");
+    const sharpe = pick("sharpe");
+    const maxdd = pick("max_drawdown");
+    const vol = pick("ann_vol");
     const cards = [
-      ["CAGR", pctSigned(s.cagr), tone(s.cagr)],
-      ["Sharpe", num(s.sharpe, 2), ""],
-      ["MaxDD", pct(s.max_drawdown), tone(s.max_drawdown)],
-      ["年化波动", pct(s.ann_vol), ""],
+      ["CAGR", pctSigned(cagr), tone(cagr)],
+      ["Sharpe", num(sharpe, 2), ""],
+      ["MaxDD", pct(maxdd), tone(maxdd)],
+      ["年化波动", pct(vol), ""],
     ];
     const metrics = $("#metrics");
     metrics.replaceChildren();
@@ -260,6 +276,12 @@
       ? [
           ["策略月收益", pctSigned(row.month_return), tone(row.month_return)],
           ["基准月收益", pctSigned(row.bench_return), tone(row.bench_return)],
+          ["SPY月收益", pctSigned(row.spy_return), tone(row.spy_return)],
+          ...Object.keys(row.extra || {}).map((key) => [
+            key + "月收益",
+            pctSigned(row.extra[key]),
+            tone(row.extra[key]),
+          ]),
           ["主动收益", pctSigned(row.active), tone(row.active)],
           ["换手(单边)", pct(row.turnover), ""],
           ["持仓数", row.n_hold == null ? "—" : String(row.n_hold), ""],
@@ -328,6 +350,7 @@
       if (row.t === ticker) tr.classList.add("is-selected");
       tr.append(
         tickerCell(row.t),
+        cell(companyName(row.t) || "—"),
         cell(pct(row.w), "num"),
         cell(num(row.c, 4), "num"),
         cell(num(row.p, 2), "num"),
@@ -338,7 +361,7 @@
     if (!holds.length) {
       const tr = document.createElement("tr");
       const td = document.createElement("td");
-      td.colSpan = 5;
+      td.colSpan = 6;
       td.textContent = "该月没有持仓记录";
       tr.append(td);
       body.append(tr);
@@ -389,12 +412,12 @@
     const hold = holds.find((row) => row.t === ticker);
     const name = companyName(ticker);
     const exch = exchangeOf(ticker);
-    $("#stock-title").textContent = ticker || "—";
+    $("#stock-title").textContent = tickerSymbol(ticker) || "—";
     const bits = [name, exch, sectorName(ticker, hold && hold.sec)].filter((bit) => bit && bit !== "—");
     $("#stock-sub").textContent = bits.join(" · ");
     const px = hold ? hold.p : tickerPx(ticker);
     const items = [
-      ["代码", ticker || "—"],
+      ["代码", tickerSymbol(ticker) || "—"],
       ["公司", name || "—"],
       ["交易所", exch || "—"],
       ["行业", sectorName(ticker, hold && hold.sec)],
@@ -405,7 +428,6 @@
       ["动量", scoreAndRank("momentum", hold, "m")],
       ["低波动", scoreAndRank("low_vol", hold, "l")],
       ["价值", scoreAndRank("value", hold, "v")],
-      ["质量", scoreAndRank("quality", hold, "q")],
     ];
     const dl = $("#detail");
     dl.replaceChildren();
@@ -578,6 +600,7 @@
       tr.append(
         cell(String(row.r), "num"),
         tickerCell(row.t),
+        cell(companyName(row.t) || "—"),
         cell(num(row.s, 4), "num"),
         held,
         cell(sectorName(row.t, row.sec))
@@ -598,6 +621,22 @@
         emphasis(num(last.benchmark, 2), "bench"),
         textNode(" 基准")
       );
+      if (last.spy != null) {
+        host.append(
+          textNode("  ·  "),
+          emphasis(num(last.spy, 2), "spy"),
+          textNode(" SPY")
+        );
+      }
+      const extra = last.extra || {};
+      for (const key of Object.keys(extra)) {
+        if (extra[key] == null) continue;
+        host.append(
+          textNode("  ·  "),
+          emphasis(num(extra[key], 2), "extra"),
+          textNode(" " + key)
+        );
+      }
     }
     if (typeof Chart === "undefined") {
       $("#chart-fallback").hidden = false;
@@ -614,6 +653,17 @@
 
   function renderEquityChart() {
     const labels = DATA.equity.map((row) => row.label);
+    const extraKeys = Object.keys((DATA.equity[0] || {}).extra || {});
+    const extraSets = extraKeys.map((key, i) => ({
+      label: key,
+      data: DATA.equity.map((row) => (row.extra ? row.extra[key] : null)),
+      borderColor: EXTRA_COLORS[i % EXTRA_COLORS.length],
+      pointRadius: 0,
+      pointHitRadius: 10,
+      borderWidth: 2,
+      borderDash: [7, 3],
+      tension: 0.18,
+    }));
     equityChart = new Chart($("#equity-chart"), {
       type: "line",
       data: {
@@ -640,6 +690,17 @@
             borderDash: [5, 4],
             tension: 0.18,
           },
+          {
+            label: "SPY",
+            data: DATA.equity.map((row) => row.spy),
+            borderColor: "#b8860b",
+            pointRadius: 0,
+            pointHitRadius: 10,
+            borderWidth: 2,
+            borderDash: [2, 3],
+            tension: 0.18,
+          },
+          ...extraSets,
         ],
       },
       options: chartOptions({
@@ -668,6 +729,16 @@
   }
 
   function renderMonthChart() {
+    const extraKeys = Object.keys((DATA.months[0] || {}).extra || {});
+    const extraSets = extraKeys.map((key, i) => ({
+      label: key,
+      data: DATA.months.map((row) => {
+        const value = row.extra ? row.extra[key] : null;
+        return value == null ? null : value * 100;
+      }),
+      backgroundColor: EXTRA_FILLS[i % EXTRA_FILLS.length],
+      borderRadius: 4,
+    }));
     monthChart = new Chart($("#month-chart"), {
       type: "bar",
       data: {
@@ -687,6 +758,13 @@
             backgroundColor: "rgba(61, 90, 128, 0.55)",
             borderRadius: 4,
           },
+          {
+            label: "SPY",
+            data: DATA.months.map((row) => (row.spy_return == null ? null : row.spy_return * 100)),
+            backgroundColor: "rgba(184, 134, 11, 0.55)",
+            borderRadius: 4,
+          },
+          ...extraSets,
         ],
       },
       options: chartOptions({
@@ -773,13 +851,20 @@
     return null;
   }
 
+  function tickerSymbol(symbol) {
+    const info = DATA.tickers && DATA.tickers[symbol];
+    if (info && typeof info === "object" && info.sym) return info.sym;
+    return symbol;
+  }
+
   function tickerCell(symbol) {
     const td = document.createElement("td");
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "ticker-btn";
-    btn.textContent = symbol;
-    btn.setAttribute("aria-label", "查看 " + symbol + " 行情");
+    const sym = tickerSymbol(symbol);
+    btn.textContent = sym;
+    btn.setAttribute("aria-label", "查看 " + sym + " 行情");
     const name = companyName(symbol);
     if (name) btn.title = name;
     td.append(btn);
@@ -1111,8 +1196,8 @@
   }
 
   function asEquity(row) {
-    if (Array.isArray(row)) return { label: row[0], strategy: row[1], benchmark: row[2] };
-    return { label: row.label, strategy: row.strategy, benchmark: row.benchmark };
+    if (Array.isArray(row)) return { label: row[0], strategy: row[1], benchmark: row[2], spy: row[3] };
+    return { label: row.label, strategy: row.strategy, benchmark: row.benchmark, spy: row.spy, extra: row.extra };
   }
 
   function asMonth(row) {

@@ -31,6 +31,7 @@ from mf.regime import (  # noqa: E402
     attach_market_regime_from_crsp,
 )
 from mf.data.crsp import month_end_sessions  # noqa: E402
+from mf.data.exercise import load_benchmarks  # noqa: E402
 from mf.data.loader import (  # noqa: E402
     latest_sector,
     load_crsp_compustat,
@@ -288,6 +289,7 @@ def main(argv: list[str] | None = None) -> None:
         min_history_days=cfg["universe"]["min_history_days"],
     )
 
+    union_eq_returns = None
     if args.union:
         # per-factor top-10 union, cap-weighted: each sleeve keeps its strongest
         # names instead of diluting them into one composite rank. Matches the
@@ -307,6 +309,16 @@ def main(argv: list[str] | None = None) -> None:
             cost_bps_one_way=rcfg["cost_bps_one_way"],
             first_hold_date=u_start,
         )
+        # same union book, equal-weighted: a second reference line on the dashboard
+        print("Running union backtest (per-factor top-10, equal-weighted)...")
+        book_eq = run_sleeve_book(
+            factors, md.returns, tradable,
+            universe=pool_mask, market_cap=md.market_cap, signal_dates=signal_dates,
+            n_per_factor=10, weighting="equal",
+            cost_bps_one_way=rcfg["cost_bps_one_way"],
+            first_hold_date=u_start,
+        )
+        union_eq_returns = book_eq.daily["portfolio"]
         panel_score = (book.holdings.pivot_table(index="signal_date", columns="permno",
                                                  values="weight", fill_value=0.0)
                        .sort_index())
@@ -516,6 +528,10 @@ def main(argv: list[str] | None = None) -> None:
                 display_px = md.close
             universe = ("Sharadar DJIA-30 sample" if n_names <= 30
                         else f"Sharadar sample ({n_names} names)")
+        rf_all, _spy_sheet = load_benchmarks()
+        spy_series = None
+        if md.benchmark is not None and not md.benchmark.empty and "sprtrn" in md.benchmark:
+            spy_series = md.benchmark["sprtrn"]
         payload = build_dashboard_payload(
             result=result,
             factors=factors,
@@ -530,6 +546,9 @@ def main(argv: list[str] | None = None) -> None:
             max_name_weight=pcfg["max_name_weight"],
             drawdown_halt=rcfg.get("drawdown_halt"),
             max_rows_per_month=cfg["backtest"].get("dashboard_rows_per_month"),
+            rf=rf_all if len(rf_all) else None,
+            spy=spy_series,
+            extra_curves={"并集等权": union_eq_returns} if union_eq_returns is not None else None,
         )
         if md.benchmark is not None and not md.benchmark.empty:
             # local CRSP run: full-history S&P 500 total return + broad breadth

@@ -39,6 +39,18 @@ def _read_csv(path: Path) -> pd.DataFrame:
     return df
 
 
+_CRSP_NAMES = Path("data/processed/crsp_names.parquet")
+
+
+def _company_names() -> dict[int, str]:
+    """``permno -> issuer name`` (``IssuerNm``) extracted from the raw CRSP file."""
+    p = _CRSP_NAMES
+    if not p.is_file():
+        return {}
+    frame = pd.read_parquet(p)
+    return {int(permno): str(name) for permno, name in zip(frame["permno"], frame["name"])}
+
+
 def load_sharadar(raw_dir: str | Path) -> MarketData:
     raw = Path(raw_dir)
     sep_path = raw / "SEP.csv"
@@ -358,11 +370,13 @@ def load_crsp_compustat(
     else:
         raise ValueError(f"unknown sector_scheme: {sector_scheme!r}")
 
-    # the dashboard keys everything on the column label (permno), so show the
-    # last known ticker as the display name instead of a bare number
+    # the dashboard keys everything on the column label (permno); keep the last
+    # known ticker as ``sym`` and use the issuer name (``IssuerNm``) as ``name``
+    names = _company_names()
     tickers = pd.DataFrame({
         "ticker": meta.index.astype("int64").astype(str),
-        "name": meta["ticker"].astype("string").fillna(""),
+        "name": meta.index.map(names).fillna("").astype("string"),
+        "sym": meta["ticker"].astype("string").fillna(""),
         "exch": meta["exch"].astype("string").fillna(""),
     }).reset_index(drop=True)
 

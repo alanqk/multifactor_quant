@@ -135,6 +135,12 @@ def main(argv: list[str] | None = None) -> None:
     months = books["3F_union_equal"].monthly.index
     rf_all, spy_sheet = load_benchmarks()
     spy = spy_sheet.dropna().reindex(months).rename("spy")
+    if spy.dropna().empty and md.benchmark is not None and "sprtrn" in md.benchmark:
+        # no exercise workbook on this machine: use CRSP's S&P 500 total return
+        sprtrn = md.benchmark["sprtrn"].dropna()
+        spy_m = (1.0 + sprtrn).groupby(sprtrn.index.to_period("M")).prod() - 1.0
+        spy_m.index = spy_m.index.to_timestamp(how="end").normalize()
+        spy = spy_m.reindex(months).rename("spy")
     rf = rf_all.reindex(months).fillna(0.0).rename("rf")
     pool = {
         "pool_ew": monthly_from_daily(daily_from_weights(
@@ -210,8 +216,11 @@ def main(argv: list[str] | None = None) -> None:
     nav_table.columns = returns_table.columns
 
     # 持仓：四本并集书各一份，带下月收益与贡献，便于逐票复核
-    ticker = (md.tickers.drop_duplicates("ticker").set_index("ticker")["name"]
-              if md.tickers is not None else pd.Series(dtype=str))
+    if md.tickers is not None:
+        _tk = md.tickers.drop_duplicates("ticker").set_index("ticker")
+        ticker = _tk["sym"] if "sym" in _tk.columns else _tk["name"]
+    else:
+        ticker = pd.Series(dtype=str)
     me_returns = (1.0 + returns).groupby(returns.index.to_period("M")).prod() - 1.0
     me_returns.index = me_returns.index.to_timestamp(how="end").normalize()
     conc: dict[str, tuple[float, float]] = {}
@@ -281,21 +290,28 @@ def main(argv: list[str] | None = None) -> None:
         "| 组合 | 年化 | 波动 | 夏普 | 最大回撤 | 相对 SPY | 单边月换手 |",
         "|---|---|---|---|---|---|---|",
     ]
+    def _cell(value, spec: str) -> str:
+        return "—" if value is None else format(value, spec)
+
     for key in ["3F_union_equal", "3F_union_cap", "4F_union_equal", "4F_union_cap",
                 "3F_comp_equal", "3F_comp_cap", "4F_comp_equal", "4F_comp_cap",
                 "pool_ew", "pool_cw", "spy"]:
         d = s[key]
         exc = "0.00%" if key == "spy" else f"{d.get('excess_cagr_vs_bench') or 0:+.2%}"
-        lines.append(f"| {name_of[key]} | {d['cagr']:.2%} | {d['ann_vol']:.2%} | {d['sharpe']:.3f} "
-                     f"| {d['max_drawdown']:.2%} | {exc} | {d.get('avg_turnover_one_way') or 0:.1%} |")
+        lines.append(
+            f"| {name_of[key]} | {_cell(d.get('cagr'), '.2%')} | {_cell(d.get('ann_vol'), '.2%')} "
+            f"| {_cell(d.get('sharpe'), '.3f')} | {_cell(d.get('max_drawdown'), '.2%')} | {exc} "
+            f"| {_cell(d.get('avg_turnover_one_way'), '.1%')} |")
     lines += [
         "",
         "## 结论",
         "",
         "- 结论没变，但**换一种选股方式结果反转**：并集法三因子市值加权年化 "
-        f"{s['3F_union_cap']['cagr']:.2%}（对 SPY {s['3F_union_cap']['excess_cagr_vs_bench']:+.2%}），"
-        f"四因子并集 {s['4F_union_cap']['cagr']:.2%}（{s['4F_union_cap']['excess_cagr_vs_bench']:+.2%}）；"
-        f"总分法三因子只有 {s['3F_comp_cap']['cagr']:.2%}。",
+        f"{_cell(s['3F_union_cap'].get('cagr'), '.2%')}"
+        f"（对 SPY {_cell(s['3F_union_cap'].get('excess_cagr_vs_bench'), '+.2%')}），"
+        f"四因子并集 {_cell(s['4F_union_cap'].get('cagr'), '.2%')}"
+        f"（{_cell(s['4F_union_cap'].get('excess_cagr_vs_bench'), '+.2%')}）；"
+        f"总分法三因子只有 {_cell(s['3F_comp_cap'].get('cagr'), '.2%')}。",
         "- 原因不在代码、不在数据，而在「怎么把 3/4 个因子合成 30 只」："
         "总分平均会稀释动量（单个动量前 10 名年化 27%+），并集法则给每个因子独立的资金份额，"
         "保留了各自的最强名字。",

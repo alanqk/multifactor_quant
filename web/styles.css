@@ -7,6 +7,7 @@
   --line: #ddd4c4;
   --strategy: #1f6b4a;
   --bench: #3d5a80;
+  --spy: #b8860b;
   --pos: #1f6b4a;
   --neg: #9c3b2e;
   --copper: #8a5a2a;
@@ -265,6 +266,8 @@ h3.subhead {
 .end-multiples b { color: var(--ink); font-weight: 500; }
 .end-multiples .strat { color: var(--strategy); }
 .end-multiples .bench { color: var(--bench); }
+.end-multiples .spy { color: var(--spy); }
+.end-multiples .extra { color: var(--copper); }
 
 .chart-box { position: relative; width: 100%; }
 .chart-box-lg { height: 340px; }

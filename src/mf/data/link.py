@@ -329,8 +329,9 @@ def build_cusip_link(
 
 # ----------------------------------------------------------------- CCM ------
 
-#: directory holding the WRDS ``crsp_a_ccm`` export (``ccmxpf_linktable``)
-DEFAULT_CCM_RAW = Path("data/raw/crsp_a_ccm")
+#: directories holding the WRDS ``crsp_a_ccm`` export (``ccmxpf_linktable``);
+#: the extracted folder is ``data/raw/ccm``, the zip is ``data/raw/原始数据``
+DEFAULT_CCM_RAWS = (Path("data/raw/ccm"), Path("data/raw/crsp_a_ccm"))
 
 #: the columns we actually need; the export also carries ~40 company-description
 #: fields (address, business description, ...) that only inflate the read
@@ -344,14 +345,16 @@ _OPEN_ENDED = "2262-04-11"
 
 
 def _find_ccm_raw(raw_dir: str | Path | None = None) -> Path:
-    root = Path(raw_dir) if raw_dir else DEFAULT_CCM_RAW
-    hits = sorted(root.glob("*.csv"))
-    if not hits:
-        raise FileNotFoundError(
-            f"no CCM link table (*.csv) under {root}; download "
-            "crsp_a_ccm -> ccmxpf_linktable, or pass link_source='cusip'"
-        )
-    return hits[0]
+    roots = (Path(raw_dir),) if raw_dir else DEFAULT_CCM_RAWS
+    for root in roots:
+        hits = sorted(root.glob("*.csv"))
+        if hits:
+            return hits[0]
+    raise FileNotFoundError(
+        "no CCM link table (*.csv) under "
+        + " or ".join(str(root) for root in roots)
+        + "; download crsp_a_ccm -> ccmxpf_linktable, or pass link_source='cusip'"
+    )
 
 
 def load_ccm_link(

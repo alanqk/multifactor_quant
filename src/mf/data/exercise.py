@@ -19,6 +19,9 @@ CANDIDATES = (
     Path(r"D:\work\量化投资\因子练习_答案版.xlsx"),
 )
 
+#: fallback for the workbook's ``基准`` sheet: Kenneth French's monthly ``RF``
+FF5_PARQUET = Path("data/raw/french/ff5.parquet")
+
 
 def find_workbook(path: str | Path | None = None) -> Path | None:
     """First existing exercise workbook, or ``None``."""
@@ -31,6 +34,21 @@ def find_workbook(path: str | Path | None = None) -> Path | None:
     return None
 
 
+def french_risk_free(ff5_path: str | Path | None = None) -> pd.Series:
+    """Monthly one-month T-bill return from Kenneth French's FF5 file.
+
+    The exercise workbook takes its ``基准`` sheet from the same library, so this
+    is the same series when the workbook is not on the machine.
+    """
+    p = Path(ff5_path) if ff5_path else FF5_PARQUET
+    if not p.is_file():
+        return pd.Series(dtype=float, name="rf")
+    rf = pd.to_numeric(pd.read_parquet(p, columns=["RF"])["RF"], errors="coerce").dropna()
+    rf.index = (pd.DatetimeIndex(rf.index).to_period("M")
+                .to_timestamp(how="end").normalize())
+    return rf.rename("rf")
+
+
 def load_benchmarks(
     path: str | Path | None = None,
 ) -> tuple[pd.Series, pd.Series]:
@@ -38,12 +56,13 @@ def load_benchmarks(
 
     ``rf`` is the one-month T-bill return, ``spy`` the S&P 500 ETF total return.
     Missing columns come back empty rather than raising, so a backtest can still
-    run with ``rf = 0``.
+    run with ``rf = 0``.  When the workbook is missing, ``rf`` falls back to the
+    Fama-French ``RF`` series (same source, ``spy`` stays empty).
     """
     empty = (pd.Series(dtype=float, name="rf"), pd.Series(dtype=float, name="spy"))
     p = find_workbook(path)
     if p is None:
-        return empty
+        return french_risk_free(), empty[1]
     df = pd.read_excel(p, sheet_name="基准", header=None, skiprows=4, usecols=[0, 1, 2])
     df.columns = ["month", "spy", "rf"]
     df = df.dropna(subset=["month"])
