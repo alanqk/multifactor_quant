@@ -26,3 +26,17 @@ reports/crsp*/
 # data/processed artifacts are tracked; the binaries go through Git LFS
 # (.gitattributes). This rule must sit after "*.parquet" to take effect.
 !data/processed/**
+
+# local-only inputs and superseded experiment panels: never push these through
+# LFS. They are rebuildable and the large ones (crsp_dsf, compq) are inputs.
+data/processed/crsp_dsf.parquet
+data/processed/compq*.parquet
+data/processed/ccm_funda_clean.parquet
+data/processed/*_3f*.parquet
+data/processed/*_4f*.parquet
+data/processed/*_n30*.parquet
+data/processed/*_gics*.parquet
+data/processed/*_nohalt.parquet
+data/processed/*_delist*.parquet
+data/processed/*_fix*.parquet
+data/processed/*_nodelist.parquet
