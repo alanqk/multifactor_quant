@@ -609,6 +609,10 @@ body.modal-open { overflow: hidden; }
   background: #fff;
 }
 
+.tv-chart.is-idle {
+  display: none;
+}
+
 .tv-chart .tv-mount,
 .tv-chart iframe {
   width: 100%;

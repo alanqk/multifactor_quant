@@ -110,7 +110,9 @@ python -m http.server -d web 8080
 
 浏览器访问 http://127.0.0.1:8080/ 。直接用 `file://` 打开时，浏览器会拦截对 JSON 的读取。
 
-持仓表和因子排序里点击代码，会打开个股面板：公司名（`dash_data.json` 的 `tickers`）、该调仓日的价格 / 权重 / 因子排名，以及 TradingView 行情图。切换代码会拆掉旧图表再创建，避免残留多个 iframe。
+改动 `web/app.js` 或 `web/styles.css` 后，要同时改 `web/index.html` 里对应的 `?v=` 版本号。`python -m http.server` 只发 `Last-Modified`、不发 `Cache-Control`，浏览器会按启发式缓存旧脚本，普通刷新未必拉得到新文件。
+
+持仓表和因子排序里点击代码，会打开个股面板：公司名（`dash_data.json` 的 `tickers`）、该调仓日的价格 / 权重 / 因子排名，以及 TradingView 行情图。切换代码会拆掉旧图表再创建，避免残留多个 iframe。行情图要访问 `s3.tradingview.com`；脚本 6 秒内没加载成功会收起图表框并给出原因和外部链接，再点一次代码即可重试。图表脚本用的是 `tickers` 里的 `sym`（如 `ABT`），不是内部的 permno。
 
 净值曲线下面有「组合风险」：最大回撤与当前回撤、年化波动和下行波动、Sharpe / Sortino / Calmar、日胜率与月胜率、盈亏比、赔率、平均换手，以及随调仓日变化的前 5 / 前 10 权重。单票超过 `max_name_weight` 时会标出。回撤曲线用日净值的滚动峰值，图上取月末。这些数字来自同一次样本回测，写在 `dash_data.json` 的 `risk` 和 `drawdown` 里。
 

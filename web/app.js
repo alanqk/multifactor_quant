@@ -469,6 +469,7 @@
         node.id = "tv_widget_" + token;
         node.className = "tv-mount";
         $("#tv-chart").append(node);
+        $("#tv-chart").classList.remove("is-idle");
         tvWidget = new window.TradingView.widget({
           autosize: true,
           symbol: sym,
@@ -495,11 +496,16 @@
           window.setTimeout(() => pruneChartFrames(token), delay);
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (token !== chartToken) return;
         destroyChart();
         status.replaceChildren();
-        status.append(document.createTextNode("TradingView 图表未能加载。可稍后重试，或在新标签页打开行情。"));
+        status.append(document.createTextNode(
+          "TradingView 图表未能加载。该图表需要访问 s3.tradingview.com，本地代理未开启或网络受限时" +
+          "脚本会超时。可开启代理后重试，或在新标签页打开行情。"));
+        if (err && err.message) {
+          status.append(document.createTextNode("（" + err.message + "）"));
+        }
         const link = document.createElement("a");
         link.href = "https://www.tradingview.com/chart/?symbol=" + encodeURIComponent(sym);
         link.target = "_blank";
@@ -526,7 +532,10 @@
     }
     tvWidget = null;
     const host = $("#tv-chart");
-    if (host) host.replaceChildren();
+    if (host) {
+      host.replaceChildren();
+      host.classList.add("is-idle");
+    }
   }
 
   function loadTradingView() {
@@ -539,10 +548,20 @@
       script.src = "https://s3.tradingview.com/tv.js";
       script.async = true;
       script.dataset.tvjs = "1";
-      script.onload = () => resolve();
-      script.onerror = () => {
+      const timer = window.setTimeout(() => {
+        script.remove();
         tvLoader = null;
-        reject(new Error("TradingView 脚本未能加载"));
+        reject(new Error("脚本超时"));
+      }, 6000);
+      script.onload = () => {
+        window.clearTimeout(timer);
+        resolve();
+      };
+      script.onerror = () => {
+        window.clearTimeout(timer);
+        script.remove();
+        tvLoader = null;
+        reject(new Error("脚本加载失败"));
       };
       document.head.appendChild(script);
     });
@@ -550,9 +569,10 @@
   }
 
   function tvSymbol(symbol) {
+    const code = tickerSymbol(symbol);
     const exch = exchangeOf(symbol);
-    if (TV_EXCHANGE[exch]) return TV_EXCHANGE[exch] + ":" + symbol;
-    return symbol;
+    if (TV_EXCHANGE[exch]) return TV_EXCHANGE[exch] + ":" + code;
+    return code;
   }
 
   function companyName(symbol) {
