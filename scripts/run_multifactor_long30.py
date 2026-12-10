@@ -153,7 +153,8 @@ def main(argv: list[str] | None = None) -> None:
             {"book": score}, returns, tradable, universe=universe,
             market_cap=md.market_cap, signal_dates=signal_dates,
             n_per_factor=args.n_names, weighting=weighting,
-            cost_bps_one_way=args.cost_bps, first_hold_date=start)
+            cost_bps_one_way=args.cost_bps, first_hold_date=start,
+            sector=md.sector)
 
     print(f"Running top-{args.n_names} books ...")
     books = {}

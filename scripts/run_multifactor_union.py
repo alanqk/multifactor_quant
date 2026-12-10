@@ -118,7 +118,8 @@ def main(argv: list[str] | None = None) -> None:
         return run_sleeve_book(panels, returns, tradable, universe=universe,
                                market_cap=md.market_cap, signal_dates=signal_dates,
                                n_per_factor=n, weighting=w,
-                               cost_bps_one_way=args.cost_bps, first_hold_date=start)
+                               cost_bps_one_way=args.cost_bps, first_hold_date=start,
+                               sector=sector_lv)
 
     print(f"Running union (top {args.n_per_factor}/factor) and composite "
           f"(top {args.n_composite}) ...")
