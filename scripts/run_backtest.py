@@ -308,7 +308,6 @@ def main(argv: list[str] | None = None) -> None:
             n_per_factor=10, weighting="cap",
             cost_bps_one_way=rcfg["cost_bps_one_way"],
             first_hold_date=u_start,
-            sector=md.sector,
         )
         # same union book, equal-weighted: a second reference line on the dashboard
         print("Running union backtest (per-factor top-10, equal-weighted)...")
@@ -318,7 +317,6 @@ def main(argv: list[str] | None = None) -> None:
             n_per_factor=10, weighting="equal",
             cost_bps_one_way=rcfg["cost_bps_one_way"],
             first_hold_date=u_start,
-            sector=md.sector,
         )
         union_eq_returns = book_eq.daily["portfolio"]
         panel_score = (book.holdings.pivot_table(index="signal_date", columns="permno",

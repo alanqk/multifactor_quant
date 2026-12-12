@@ -373,7 +373,6 @@ def main(argv: list[str] | None = None) -> None:
             weighting=w,
             cost_bps_one_way=args.cost_bps,
             first_hold_date=start,
-            sector=md.sector,
         )
 
     headline_w = "equal" if "equal" in books else weightings[0]

@@ -14,11 +14,6 @@ before the stock is picked.
 Weights are fixed inside the holding month (no intra-month rebalancing), the
 return stream is close-to-close daily, and one-way costs are charged on the
 rebalance session only.
-
-The finished union book is then capped by :mod:`mf.risk.limits` (single name
-8%, sector 30%, MCTR 45%).  Without it a cap-weighted sleeve hands one name
-whatever share its market cap implies, and a name that makes two lists adds the
-two slices -- the published book peaked at 31% in NVDA before the cap.
 """
 
 from __future__ import annotations
@@ -29,13 +24,6 @@ import numpy as np
 import pandas as pd
 
 from mf.data.crsp import month_end_sessions
-from mf.data.loader import sector_at
-from mf.risk.limits import (
-    DEFAULT_BOOK_LIMITS,
-    BookLimits,
-    apply_book_limits,
-    trailing_cov,
-)
 
 MONTHS_PER_YEAR = 12
 
@@ -186,8 +174,6 @@ def run_sleeve_book(
     weighting: str = "equal",
     cost_bps_one_way: float = 0.0,
     first_hold_date: pd.Timestamp | None = None,
-    sector: pd.DataFrame | pd.Series | None = None,
-    book_limits: BookLimits | None = DEFAULT_BOOK_LIMITS,
 ) -> SleeveBook:
     """Rank each factor, hold the union of the top-N lists, rebalance monthly.
 
@@ -195,13 +181,6 @@ def run_sleeve_book(
     every sleeve receives ``1 / len(scores)`` of the capital.  ``universe`` is the
     boolean pool mask (e.g. the month-end top-500 by cap); ``tradable`` is the
     price / liquidity mask.  Scores must already be PIT.
-
-    The finished union book is passed through :func:`mf.risk.limits.apply_book_limits`
-    (single name 8%, sector 30%, MCTR 45%), because a name that makes two lists
-    and a cap-weighted sleeve otherwise concentrate the book far beyond what
-    the composite path allows.  Pass ``book_limits=None`` for the uncapped
-    construction; ``sector`` may be a PIT panel (indexed by date) or a static
-    name -> sector map.
     """
     if not scores:
         raise ValueError("no factor scores")
@@ -260,15 +239,7 @@ def run_sleeve_book(
                 "weight": w.to_numpy(),
             }))
         if not total.empty:
-            book = total / k
-            if book_limits is not None:
-                cov = (trailing_cov(returns, dt, book.index,
-                                    window=book_limits.mctr_window,
-                                    min_obs=book_limits.mctr_min_obs)
-                       if book_limits.mctr < 1.0 else None)
-                book = apply_book_limits(book, sector=sector_at(sector, dt), cov=cov,
-                                         limits=book_limits)
-            w_hist["portfolio"].loc[dt, book.index] = book.to_numpy(dtype="float32")
+            w_hist["portfolio"].loc[dt, total.index] = (total / k).to_numpy(dtype="float32")
 
         # turnover is measured on every sleeve, including one that went to cash
         for name in port_names:
@@ -280,12 +251,12 @@ def run_sleeve_book(
         if total.empty:
             continue
 
-        rec = pd.DataFrame({"signal_date": dt, "permno": book.index,
-                            "weight": book.to_numpy()})
+        rec = pd.DataFrame({"signal_date": dt, "permno": total.index,
+                            "weight": (total / k).to_numpy()})
         rec["selected_by"] = ["+".join(f for f, names in members.items() if p in names)
-                              for p in book.index]
+                              for p in total.index]
         for fname, panel in scores.items():
-            rec[f"score_{fname}"] = (panel.loc[dt].reindex(book.index).to_numpy()
+            rec[f"score_{fname}"] = (panel.loc[dt].reindex(total.index).to_numpy()
                                      if dt in panel.index else np.nan)
         hold_rows.append(rec)
 

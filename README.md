@@ -30,11 +30,10 @@ multifactor_quant/
     data/                      # Sharadar 下载与 PIT 对齐
     factors/                   # momentum / low_vol / value / quality / combine
     portfolio/                 # 分数 → 权重
-    risk/                      # 流动性过滤、仓位约束、书级限额、日频风控叠加
+    risk/                      # 流动性过滤、仓位约束、回撤熔断
     backtest/                  # 向量化月度引擎
   scripts/download_sharadar_sample.py
   scripts/run_backtest.py
-  scripts/run_risk_overlay.py
   scripts/export_dashboard_data.py
   data/raw/                    # 已入库：SEP.csv SF1.csv TICKERS.csv
   reports/
@@ -118,18 +117,6 @@ python -m http.server -d web 8080
 净值曲线下面有「组合风险」：最大回撤与当前回撤、年化波动和下行波动、Sharpe / Sortino / Calmar、日胜率与月胜率、盈亏比、赔率、平均换手，以及随调仓日变化的前 5 / 前 10 权重。单票超过 `max_name_weight` 时会标出。回撤曲线用日净值的滚动峰值，图上取月末。这些数字来自同一次样本回测，写在 `dash_data.json` 的 `risk` 和 `drawdown` 里。
 
 「市场风险档位」是全市场状态，不是个股打分。代理指数是样本里 30 只股票的等权 `closeadj`。VIX 用已入库的 `data/market/VIX.csv`（CBOE 日收盘，CI 不联网下载）；文件缺失时，这一项改用代理指数的 5 日 / 60 日实现波动比。权重写在 `src/mf/regime.py`：回撤 0.28、20 日波动分位 0.18、VIX 0.18、50/200 日趋势 0.14、RSI(14) 0.08、乖离度 0.08、样本广度 0.06。RSI 超卖才明显加压力，超买只算轻度谨慎，而且权重只有 0.08，单靠 RSI 或乖离度到不了 L5/L6。升档要连续 2 个交易日，降档还要分数退出 0.06。每档的 `exposure_cap`（L1=1.00，L2=0.90，L3=0.75，L4=0.55，L5=0.25，L6=0）留给以后缩放目标仓位，这次不改回测净值。刷新 VIX 文件用 `python scripts/download_vix.py`。
-
-## 书级限额与风控叠加
-
-并集书的合并那一步会过一遍 `src/mf/risk/limits.py`：单票 10%、单行业 30%、单票 MCTR ≤45%（252 日协方差，用回测自己的日收益算，无前视）。修复前市值加权并集书平均最大单票 16.3%、峰值 31.2%（NVDA，2023-09）。这个限额不是免费的：同一段样本里三因子市值加权书的年化从 24.0% 降到 19.1%，回撤从 -22.0% 变成 -25.0%（原因和取舍见 `docs/2026-12-10_风控模型方案.md` 第 9.1 节）。想复现修复前的数字，给 `run_sleeve_book(..., book_limits=None)` 即可。
-
-`src/mf/risk/overlay.py` 是日频风控的模型（L1–L6 档位 + 回撤阶梯 + 再入场下限 + 5pp 死区），`scripts/run_risk_overlay.py` 用**已发布持仓**重建日频书并回放，产物在 `reports/risk_overlay/`：
-
-```bash
-python scripts/run_risk_overlay.py
-```
-
-它不修改线上回测，只提供对照：最大回撤 -36.4% → -22.5%，年化 25.3% → 21.6%。
 
 ## 在网页上执行回测
 
