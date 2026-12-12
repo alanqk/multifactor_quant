@@ -17,28 +17,26 @@ Three stages:
    piecewise-linear map, so every threshold is readable and can be perturbed.
 2. **score** -- weighted average, renormalised over the parts a date actually
    has (VIX is missing before 2020 in the committed data).
-3. **level -> cap** -- 0.30 / 0.45 / 0.60 / 0.75 / 0.90 enter L2..L6.  The
-   hysteresis is deliberately asymmetric (减仓快、加仓慢): a worse level is
-   adopted the session the score says so, while adding exposure back needs the
-   score 0.12 below the threshold that entered the level, on three consecutive
-   sessions, one rung at a time.  Symmetric hysteresis flipped L4/L3 eight
-   times in 2018Q4 and fourteen times in 2022, re-buying after every bounce;
-   the asymmetric rule cuts turnover from 15.7 to 11.5 changes a year and
-   improves Sharpe and drawdown at the same time.  L5 and L6 additionally need
-   crisis confirmation (market drawdown plus VIX or sector correlation),
-   because clearing out is the one irreversible decision.
+3. **level -> cap** -- 0.30 / 0.45 / 0.55 / 0.60 / 0.90 enter L2..L6.  L1-L4 are
+   warnings: they say 谨慎 / 警惕 / 高风险 but hold 100%, because the user's rule
+   is that only L5 sells and only L6 clears out.  The hysteresis is deliberately
+   asymmetric (减仓快、加仓慢): a worse level is adopted the session the score
+   says so, while adding exposure back needs the score 0.12 below the threshold
+   that entered the level, on three consecutive sessions, one rung at a time.
+   Symmetric hysteresis flipped L4/L3 eight times in 2018Q4 and fourteen times
+   in 2022, re-buying after every bounce.  Only L6 needs crisis confirmation
+   (market drawdown plus VIX or sector correlation): clearing out is the one
+   irreversible decision, while a partial cut can always be reversed.
 
-Caps are 100 / 80 / 60 / 40 / 15 / 0 percent.  Tightening them further raises
-Calmar monotonically and lowers CAGR monotonically at a flat Sharpe, so the
-schedule is a stated return-for-drawdown preference, not an optimum: this is
-the interior point of that plateau, chosen because the user's objective is
-avoiding large drawdowns.  A 0.80 recovery floor lifts exposure back once the
-market is >15% off its high, has bounced 3% in five sessions and is back above
-its 10-day average: slow add-back always arrives late at the bottom (the
-guide's 底部悖论), so this one leg bypasses the level cap rather than waiting
-for three sessions of confirmation.  With it the overlay earns 0.8pp more a
-year and a better Calmar than without.  A 5pp no-trade band stops the book
-churning on threshold noise.
+Caps are 100 / 100 / 100 / 100 / 40 / 0 percent.  That is the user's policy, not
+an optimum: the earlier 100/80/60/40/15/0 ladder cut at L3/L4 and compressed the
+daily max drawdown from -36.4% to -16.0%, while this one only acts from L5 and
+gets to -21.3%.  A 0.80 recovery floor lifts exposure back once the market is
+>15% off its high, has bounced 3% in five sessions and is back above its 10-day
+average: slow add-back always arrives late at the bottom (the guide's 底部悖论),
+so this one leg bypasses the level cap rather than waiting for three sessions of
+confirmation.  With it the overlay earns 0.7pp more a year and a better Calmar
+than without.  A 5pp no-trade band stops the book churning on threshold noise.
 
 Everything here is pure: hand it a feature panel, get scores, levels, exposure
 and overlay returns back.  ``scripts/run_risk_overlay.py`` builds the panel
@@ -67,25 +65,31 @@ WEIGHTS = {
     "drawdown": 0.09,
 }
 
-# Score needed to enter each level.  Leaving needs the score EXIT_GAP below the
-# threshold that entered *and* ADD_DWELL sessions of confirmation; cutting needs
-# only CUT_DWELL.  That asymmetry is the guide's 减仓快、加仓慢: with a symmetric
-# rule the level flipped 8 times in 2018Q4 and 14 times in 2022, re-buying at
-# 0.60 after every bounce, and turnover ran 15.7 changes a year.
-ENTER = {2: 0.30, 3: 0.45, 4: 0.60, 5: 0.75, 6: 0.90}
+# Score needed to enter each level.  L1-L4 are **warnings only**: they are
+# displayed (谨慎 / 警惕 / 高风险) but carry a 100% cap, so the first level that
+# actually sells is L5, and L6 is the only one that clears out.  Leaving needs
+# the score EXIT_GAP below the threshold that entered *and* ADD_DWELL sessions
+# of confirmation; cutting needs only CUT_DWELL.  That asymmetry is the guide's
+# 减仓快、加仓慢: with a symmetric rule the level flipped 8 times in 2018Q4 and
+# 14 times in 2022, re-buying after every bounce.
+#
+# L5's threshold is 0.60, not 0.75: with L1-L4 forbidden to sell, L5 has to be
+# the early cut or the overlay does nothing until the market is already -18%
+# (in testing that left 2018Q4, 2022 and 2025 completely untouched).
+ENTER = {2: 0.30, 3: 0.45, 4: 0.55, 5: 0.60, 6: 0.90}
 EXIT_GAP = 0.12
 CUT_DWELL = 1
 ADD_DWELL = 3
 
-# Exposure cap by level: 满仓 / 八成 / 六成 / 四成 / 一成半 / 清仓.
-CAPS = {1: 1.00, 2: 0.80, 3: 0.60, 4: 0.40, 5: 0.15, 6: 0.00}
+# Exposure cap by level: 提示 / 提示 / 提示 / 提示 / 减仓到四成 / 清仓.
+CAPS = {1: 1.00, 2: 1.00, 3: 1.00, 4: 1.00, 5: 0.40, 6: 0.00}
 
-# L5/L6 need more than the score: (market drawdown <= x) and (VIX >= y or
-# average sector correlation >= z).  Without the L5 gate the level fires on
-# 5.4% of sessions instead of 0.4% and max drawdown goes from -16.8% to -18.1%.
+# Only L6 needs confirmation: clearing out is the one irreversible decision, so
+# it waits for (market drawdown <= x) and (VIX >= y or sector correlation >= z).
+# L5 sells, but selling can be undone, and requiring confirmation there pushed
+# the first cut from -5% to -18% of market drawdown (Calmar 1.015 -> 0.960).
 GATES = {
     6: (-0.25, 45.0, 0.85),
-    5: (-0.18, 30.0, 0.80),
 }
 
 REENTRY_FLOOR = 0.80

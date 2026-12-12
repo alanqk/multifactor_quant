@@ -59,36 +59,55 @@ EPISODES = (
 SUBPERIODS = (("2016-01-01", "2019-12-31"), ("2020-01-01", "2025-12-31"))
 
 
-def rebuild_book(holdings: dict, crsp_path: Path, start: str, end: str) -> pd.Series:
-    """Daily close-to-close returns of the published book, weights fixed monthly."""
-    months = sorted(holdings)
-    permnos = sorted({int(row["t"]) for rows in holdings.values() for row in rows})
+def rebuild_book(holdings_csv: Path, crsp_path: Path, start: str, end: str) -> pd.Series:
+    """Daily close-to-close returns of the official 3F union cap-weighted book.
+
+    The weights come from the published ``holdings_3F_union_cap.csv`` (signal
+    date, permno, weight), so this is the same book the published monthly stats
+    are about -- only the path between month-ends is filled in with CRSP dailies.
+    Weights are fixed from one signal date to the next, no intra-month drift,
+    which is the convention the monthly backtest itself uses.
+    """
+    frame = pd.read_csv(holdings_csv, parse_dates=["signal_date"])
+    months = sorted(frame["signal_date"].unique())
+    permnos = sorted(int(p) for p in frame["permno"].unique())
     table = pq.read_table(
         crsp_path,
         columns=["permno", "date", "ret"],
         filters=[("permno", "in", permnos), ("date", ">=", start), ("date", "<=", end)],
     )
-    frame = table.to_pandas()
-    frame["date"] = pd.to_datetime(frame["date"])
-    rets = frame.pivot_table(index="date", columns="permno", values="ret",
+    panel = table.to_pandas()
+    panel["date"] = pd.to_datetime(panel["date"])
+    rets = panel.pivot_table(index="date", columns="permno", values="ret",
                              aggfunc="first").sort_index()
     rets = rets.apply(pd.to_numeric, errors="coerce")
 
     daily = pd.Series(0.0, index=rets.index)
     for i, month in enumerate(months):
-        held_from = pd.Timestamp(month)
-        held_to = pd.Timestamp(months[i + 1]) if i + 1 < len(months) else rets.index[-1]
-        w = pd.Series({int(row["t"]): float(row["w"]) for row in holdings[month]})
+        held_to = months[i + 1] if i + 1 < len(months) else rets.index[-1]
+        block = frame[frame["signal_date"] == month]
+        w = pd.Series({int(p): float(x) for p, x in zip(block["permno"], block["weight"])})
         w = w[w.index.isin(rets.columns)]
         if w.empty:
             continue
         w = w / w.sum()
-        window = rets.index[(rets.index > held_from) & (rets.index <= held_to)]
+        window = rets.index[(rets.index > month) & (rets.index <= held_to)]
         if not len(window):
             continue
-        block = rets.loc[window, w.index].fillna(0.0)
-        daily.loc[window] = block.to_numpy() @ w.to_numpy()
+        daily.loc[window] = rets.loc[window, w.index].fillna(0.0).to_numpy() @ w.to_numpy()
     return daily.rename("strategy")
+
+
+def month_end_metrics(ret: pd.Series) -> dict:
+    """The same stats on month-end points: the convention the published book uses."""
+    monthly = (1.0 + ret).groupby(ret.index.to_period("M")).prod() - 1.0
+    eq = (1.0 + monthly).cumprod()
+    dd = eq / eq.cummax().clip(lower=1.0) - 1.0
+    years = len(monthly) / 12.0
+    cagr = float(eq.iloc[-1] ** (1.0 / years) - 1.0)
+    vol = float(monthly.std(ddof=1) * np.sqrt(12))
+    return {"cagr": cagr, "vol": vol, "sharpe": float(monthly.mean() * 12 / vol) if vol else np.nan,
+            "mdd": float(dd.min()), "calmar": cagr / abs(dd.min()) if dd.min() < 0 else np.nan}
 
 
 def _avg_pairwise_corr(sector: pd.DataFrame, window: int) -> pd.Series:
@@ -190,6 +209,7 @@ def lead_time(index: pd.Series, level: pd.Series, strategy: pd.Series) -> list[d
     For each episode the peak is the highest index close inside the window and
     the trough the lowest, so the numbers answer "how many sessions before the
     bottom did the model start cutting, and how much of the fall was left".
+    L3/L4 are warnings (no sale); L5 sells and L6 clears out.
     """
     rows = []
     for name, start, end in EPISODES:
@@ -209,6 +229,7 @@ def lead_time(index: pd.Series, level: pd.Series, strategy: pd.Series) -> list[d
                 day = series.index[0]
                 first[f"L{L}"] = {
                     "date": str(day.date()),
+                    "action": "sell" if L == 5 else ("clear" if L == 6 else "warn"),
                     "sessions_after_peak": int(index.loc[peak_day:day].size - 1),
                     "sessions_before_trough": int(index.loc[day:trough_day].size - 1),
                     "market_dd_at_trigger": float(index.loc[day] / win.loc[peak_day] - 1.0),
@@ -319,7 +340,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--start", default="2016-01-01")
     parser.add_argument("--end", default="2025-12-31")
     parser.add_argument("--cost-bps", type=float, default=COST_BPS)
-    parser.add_argument("--holdings", default="web/data/dash_data.json")
+    parser.add_argument("--holdings", default="reports/long30_union/holdings_3F_union_cap.csv")
     parser.add_argument("--crsp", default="data/processed/crsp/daily_slim.parquet")
     parser.add_argument("--vix", default="data/market/VIX.csv")
     parser.add_argument("--out", default="reports/risk_overlay")
@@ -338,9 +359,8 @@ def main(argv: list[str] | None = None) -> None:
     out = ROOT / args.out
     out.mkdir(parents=True, exist_ok=True)
 
-    payload = json.loads(holdings_path.read_text(encoding="utf-8"))
-    print(f"Rebuilding the published book from {len(payload['holdings'])} months of holdings ...")
-    strategy = rebuild_book(payload["holdings"], crsp_path, args.start, args.end)
+    print(f"Rebuilding the official 3F union cap-weighted book from {holdings_path.name} ...")
+    strategy = rebuild_book(holdings_path, crsp_path, args.start, args.end)
     print(f"  {len(strategy)} sessions, {strategy.index[0].date()} .. {strategy.index[-1].date()}")
 
     # one extra year of features so the 252-day windows are warm on day one
@@ -363,6 +383,7 @@ def main(argv: list[str] | None = None) -> None:
     avg_exposure = float(exp.mean())
     changes_per_year = float((exp.diff().abs() > 1e-9).sum() / (len(exp) / 252.0))
     worst = {"base": worst_drawdown(strategy), "overlay": worst_drawdown(overlay)}
+    monthly = {"base": month_end_metrics(strategy), "overlay": month_end_metrics(overlay)}
 
     print("\n=== 全样本 ===")
     for name, stats in (("base", base_stats), ("static same avg", static_stats),
@@ -376,6 +397,11 @@ def main(argv: list[str] | None = None) -> None:
     for name, info in worst.items():
         print(f"  worst drawdown ({name}): {info['depth']:7.2%}"
               f"  {info['peak']} -> {info['trough']}")
+    print("  月末口径（与已发布月频成绩单可比）：")
+    for name, stats in monthly.items():
+        print(f"    {name:<8s} cagr {stats['cagr']:6.2%}  vol {stats['vol']:6.2%}"
+              f"  sharpe {stats['sharpe']:.3f}  mdd {stats['mdd']:7.2%}"
+              f"  calmar {stats['calmar']:.3f}")
 
     print("\n=== 分段 ===")
     subperiods = []
@@ -448,6 +474,7 @@ def main(argv: list[str] | None = None) -> None:
         "changes_per_year": changes_per_year,
         "level_occupancy": occupancy,
         "worst_drawdown": worst,
+        "month_end": monthly,
         "episodes": episodes,
         "lead_time": leads,
         "subperiods": [{"window": r["window"], "base": r["base"], "overlay": r["overlay"]}
@@ -478,18 +505,19 @@ def main(argv: list[str] | None = None) -> None:
     lines = [
         "# 风控叠加回测（日频）",
         "",
-        f"- 组合：`{args.holdings}` 里的已发布月末持仓，按 CRSP 日收益重建；月内权重不漂移",
+        f"- 基准：三因子并集（每因子前 10）市值加权书，持仓取自 `{args.holdings}`，"
+        f"用 CRSP 日收益补出月内路径；月内权重不漂移。已发布成绩单（月末口径）年化 24.04%、回撤 -22.05%",
         f"- 区间：{strategy.index[0].date()} ~ {strategy.index[-1].date()}，{len(strategy)} 个交易日",
         f"- 执行：t 日收盘定暴露，t+1 生效；单边成本 {args.cost_bps:.0f} bps；5pp 死区；再入场下限 0.80",
         f"- 档位：ENTER {ENTER}，EXIT_GAP {EXIT_GAP:.2f}（加仓需连续 {ADD_DWELL} 日确认，"
-        f"减仓 {CUT_DWELL} 日生效），L5/L6 带确认条件；暴露上限 {CAPS}",
+        f"减仓 {CUT_DWELL} 日生效），只有 L6 带确认条件（L1-L4 提示、L5 减仓）；暴露上限 {CAPS}",
         "",
         "## 全样本",
         "",
         "| 方案 | CAGR | 波动 | Sharpe | Sortino | 最大回撤 | Calmar | Ulcer | 5% CVaR |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
-    for name, stats_row in (("原始策略", base_stats),
+    for name, stats_row in (("基准（并集市值加权）", base_stats),
                             (f"同平均仓位静态（{avg_exposure:.1%}）", static_stats),
                             ("**风控后**", overlay_stats)):
         lines.append(
@@ -501,6 +529,10 @@ def main(argv: list[str] | None = None) -> None:
         "",
         f"- 平均暴露 {avg_exposure:.1%}，一年 {changes_per_year:.1f} 次调整；"
         f"档位占用 " + "、".join(f"L{k} {v:.1%}" for k, v in occupancy.items()),
+        f"- 月末口径（与已发布成绩单可比）：原始 mdd {monthly['base']['mdd']:.2%}、Sharpe "
+        f"{monthly['base']['sharpe']:.3f}；风控后 mdd {monthly['overlay']['mdd']:.2%}、Sharpe "
+        f"{monthly['overlay']['sharpe']:.3f}。日频口径的回撤天然更深（月内低点不计入月末），"
+        f"两套数字都对，但只能用同一个口径比较。",
         f"- 最深回撤：原始 {worst['base']['depth']:.2%}（{worst['base']['peak']} → "
         f"{worst['base']['trough']}），风控后 {worst['overlay']['depth']:.2%}（"
         f"{worst['overlay']['peak']} → {worst['overlay']['trough']}）；风控后最深的那一段"
@@ -519,10 +551,10 @@ def main(argv: list[str] | None = None) -> None:
             f"| {row['avg_exposure']:.2f} | L{row['max_level']} "
             f"| {_fmt(row['next3m_base'], '+.1%')} / {_fmt(row['next3m_overlay'], '+.1%')} |")
     lines += ["", "## 领先时间", "",
-              "| 事件 | 市场顶 → 底 | L3 触发 | L4 触发 | L5 触发 |", "| --- | --- | --- | --- | --- |"]
+              "| 事件 | 市场顶 → 底 | L4 提示 | L5 减仓 | L6 清仓 |", "| --- | --- | --- | --- | --- |"]
     for row in leads:
         cells = []
-        for L in ("L3", "L4", "L5"):
+        for L in ("L4", "L5", "L6"):
             info = row["first"].get(L)
             cells.append("—" if info is None else
                          f"顶后 {info['sessions_after_peak']} 日（{info['market_dd_at_trigger']:.1%}），"

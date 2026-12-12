@@ -115,14 +115,23 @@ def test_levels_reads_no_future_information():
         assert (truncated == full.iloc[:cut]).all(), f"level path changed at cut {cut}"
 
 
-def test_a_failed_gate_holds_the_level_below_five():
-    score = _flat_series(0.80)
-    drawdown = _flat_series(-0.05)          # not deep enough to confirm L5
-    vix = _flat_series(60.0)
-    assert levels(score, drawdown, vix, None).iloc[-1] == 4
+def test_warning_levels_hold_full_exposure_and_five_is_the_first_cut():
+    score = _flat_series(0.70)          # above ENTER[5]=0.60, below ENTER[6]
+    drawdown = _flat_series(-0.05)
+    vix = _flat_series(20.0)
+    out = levels(score, drawdown, vix, None)
+    assert out.iloc[-1] == 5
+    exp, level = exposure(score, drawdown, _index().iloc[:40], vix, _flat_series(0.6, n=40))
+    assert level.iloc[-1] == 5
+    assert exp.iloc[-1] == CAPS[5] < 0.5
 
-    deep = _flat_series(-0.20)
-    assert levels(score, deep, _flat_series(35.0), None).iloc[-1] == 5
+    # L1-L4 warn but never sell
+    for score_value, expected in ((0.35, 2), (0.47, 3), (0.56, 4)):
+        out = levels(_flat_series(score_value), drawdown, vix, None)
+        assert out.iloc[-1] == expected
+        exp, _ = exposure(_flat_series(score_value), drawdown, _index().iloc[:40], vix,
+                          _flat_series(0.6, n=40))
+        assert exp.iloc[-1] == 1.0
 
 
 def test_clearing_out_needs_the_harshest_confirmation():
@@ -131,41 +140,35 @@ def test_clearing_out_needs_the_harshest_confirmation():
     assert levels(score, drawdown, _flat_series(50.0), None).iloc[-1] == 6
     # correlation can stand in for VIX, but only when it is extreme
     assert levels(score, drawdown, _flat_series(20.0), _flat_series(0.90)).iloc[-1] == 6
-    # 0.82 clears the L5 correlation floor (0.80) but not the L6 one (0.85)
+    # correlation 0.82 clears nothing at L6 (floor 0.85), so the book is only cut, not cleared
     assert levels(score, drawdown, _flat_series(20.0), _flat_series(0.82)).iloc[-1] == 5
-    # neither gate is satisfied, so a 0.95 score stops at L4
-    assert levels(score, drawdown, _flat_series(20.0), _flat_series(0.70)).iloc[-1] == 4
+    assert levels(score, drawdown, _flat_series(20.0), _flat_series(0.70)).iloc[-1] == 5
 
 
 def test_add_back_is_slower_than_cutting_and_steps_one_rung_at_a_time():
     drawdown = _flat_series(-0.10)
     vix = _flat_series(20.0)
 
-    # cutting is immediate: the first session at 0.95 takes the level to L4
+    # cutting is immediate: 0.95 is L5 the first session it happens
     cut = pd.Series([0.20] * 5 + [0.95] * 5, index=DATES[:10])
     out = levels(cut, drawdown.reindex(cut.index), vix.reindex(cut.index), None)
-    assert out.iloc[4] == 1 and out.iloc[5] == 4
+    assert out.iloc[4] == 1 and out.iloc[5] == 5
 
-    # 0.50 is below ENTER[4] but still inside the exit gap (0.60 - 0.12 = 0.48),
+    # 0.50 is below ENTER[5] but still inside the exit gap (0.60 - 0.12 = 0.48),
     # so exposure is not added back at all
     inside = pd.Series([0.95] * 10 + [0.50] * 6, index=DATES[:16])
     out = levels(inside, drawdown.reindex(inside.index), vix.reindex(inside.index), None)
-    assert (out.iloc[9:] == 4).all()
-
-    # 0.40 clears the gap, but needs three consecutive sessions to step up
-    slow = pd.Series([0.95] * 10 + [0.40] * 6, index=DATES[:16])
-    out = levels(slow, drawdown.reindex(slow.index), vix.reindex(slow.index), None)
-    assert list(out.iloc[9:]) == [4, 4, 4, 3, 3, 3, 3]
+    assert (out.iloc[9:] == 5).all()
 
     # a full collapse walks down one rung per confirmation window, never jumps
-    collapse = pd.Series([0.95] * 10 + [0.0] * 6, index=DATES[:16])
+    collapse = pd.Series([0.95] * 10 + [0.0] * 20, index=DATES[:30])
     out = levels(collapse, drawdown.reindex(collapse.index), vix.reindex(collapse.index), None)
-    assert list(out.iloc[9:]) == [4, 4, 4, 3, 3, 3, 2]
+    assert list(out.iloc[9:22]) == [5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1]
 
-    # 0.66 is above ENTER[4] = 0.60 so a level-4 position is not abandoned
+    # 0.66 still targets L5, so a cut position is not abandoned while the score stays high
     score2 = pd.Series([0.95] * 5 + [0.66] * 5, index=DATES[:10])
     out2 = levels(score2, drawdown.reindex(score2.index), vix.reindex(score2.index), None)
-    assert out2.iloc[-1] == 4
+    assert out2.iloc[-1] == 5
 
 
 def test_a_missing_score_holds_the_last_level():
@@ -247,5 +250,7 @@ def test_enter_and_gate_tables_are_consistent():
     assert list(ENTER.values()) == sorted(ENTER.values())
     assert set(GATES) <= set(ENTER)
     assert set(CAPS) == {1, 2, 3, 4, 5, 6}
-    assert CAPS[1] == 1.0 and CAPS[6] == 0.0
+    # the policy: L1-L4 are warnings at full size, L5 is the first cut, L6 clears
+    assert [CAPS[k] for k in (1, 2, 3, 4)] == [1.0] * 4
+    assert CAPS[5] < 0.5 and CAPS[6] == 0.0
     assert EXIT_GAP > 0.0
