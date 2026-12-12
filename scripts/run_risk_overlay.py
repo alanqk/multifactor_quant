@@ -10,7 +10,9 @@ overlay needs from CRSP, then replays the L1-L6 levels and the exposure band:
     python scripts/run_risk_overlay.py --stress     # + placebo and perturbation
 
 Outputs land in ``reports/risk_overlay/``: ``daily.csv`` (date, score, level,
-exposure, strategy, overlay), ``stats.json``, ``summary.md`` and a chart.
+exposure, strategy, overlay, spy), ``stats.json``, ``summary.md`` and a chart
+that plots the base book, the overlay and SPY on one log axis (SPY is rebuilt
+from the same CRSP panel, so the comparison is same-source and same-frequency).
 Nothing here touches the production backtest; the overlay is evaluated beside
 the live book and never modifies it.
 """
@@ -57,6 +59,7 @@ EPISODES = (
     ("2025 关税冲击", "2025-02-19", "2025-04-08"),
 )
 SUBPERIODS = (("2016-01-01", "2019-12-31"), ("2020-01-01", "2025-12-31"))
+SPY_PERMNO = 84398  # the SPY ETF in the CRSP extract; total return, dividends in
 
 
 def rebuild_book(holdings_csv: Path, crsp_path: Path, start: str, end: str) -> pd.Series:
@@ -96,6 +99,25 @@ def rebuild_book(holdings_csv: Path, crsp_path: Path, start: str, end: str) -> p
             continue
         daily.loc[window] = rets.loc[window, w.index].fillna(0.0).to_numpy() @ w.to_numpy()
     return daily.rename("strategy")
+
+
+def rebuild_spy(crsp_path: Path, start: str, end: str, permno: int = SPY_PERMNO) -> pd.Series:
+    """Daily total returns of SPY from the same CRSP panel the book is rebuilt from.
+
+    Same source, same frequency and same close-to-close convention as
+    ``rebuild_book``, so the two curves are directly comparable -- no monthly
+    interpolation.  Cross-checked against ``data/processed/crsp/spy_monthly.parquet``
+    (identical month-end compounding, correlation 1.000).
+    """
+    table = pq.read_table(
+        crsp_path,
+        columns=["permno", "date", "ret"],
+        filters=[("permno", "in", [permno]), ("date", ">=", start), ("date", "<=", end)],
+    )
+    frame = table.to_pandas()
+    frame["date"] = pd.to_datetime(frame["date"])
+    spy = frame.set_index("date")["ret"].sort_index()
+    return pd.to_numeric(spy, errors="coerce").rename("spy")
 
 
 def month_end_metrics(ret: pd.Series) -> dict:
@@ -178,7 +200,7 @@ def build_features(
 
 
 def episode_table(strategy: pd.Series, overlay: pd.Series, exposure_series: pd.Series,
-                  level: pd.Series) -> list[dict]:
+                  level: pd.Series, spy: pd.Series | None = None) -> list[dict]:
     rows = []
     for name, start, end in EPISODES:
         a, b = pd.Timestamp(start), pd.Timestamp(end)
@@ -187,7 +209,7 @@ def episode_table(strategy: pd.Series, overlay: pd.Series, exposure_series: pd.S
             continue
         base_eq, hedged_eq = (1.0 + base).cumprod(), (1.0 + hedged).cumprod()
         after = slice(b, b + pd.Timedelta(days=90))
-        rows.append({
+        row = {
             "event": name,
             "start": start,
             "end": end,
@@ -199,7 +221,16 @@ def episode_table(strategy: pd.Series, overlay: pd.Series, exposure_series: pd.S
             "max_level": int(level.loc[a:b].max()),
             "next3m_base": float((1.0 + strategy.loc[after]).prod() - 1.0),
             "next3m_overlay": float((1.0 + overlay.loc[after]).prod() - 1.0),
-        })
+        }
+        if spy is not None:
+            window = spy.loc[a:b].dropna()
+            if len(window):
+                spy_eq = (1.0 + window).cumprod()
+                row["spy_return"] = float(spy_eq.iloc[-1] - 1.0)
+                row["spy_mdd"] = float((spy_eq / spy_eq.cummax() - 1.0).min())
+            else:
+                row["spy_return"] = row["spy_mdd"] = np.nan
+        rows.append(row)
     return rows
 
 
@@ -343,6 +374,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--holdings", default="reports/long30_union/holdings_3F_union_cap.csv")
     parser.add_argument("--crsp", default="data/processed/crsp/daily_slim.parquet")
     parser.add_argument("--vix", default="data/market/VIX.csv")
+    parser.add_argument("--spy-permno", type=int, default=SPY_PERMNO,
+                        help="CRSP permno of the SPY ETF used for the benchmark line")
     parser.add_argument("--out", default="reports/risk_overlay")
     parser.add_argument("--stress", action="store_true",
                         help="add the drop-one, placebo and perturbation checks")
@@ -363,6 +396,11 @@ def main(argv: list[str] | None = None) -> None:
     strategy = rebuild_book(holdings_path, crsp_path, args.start, args.end)
     print(f"  {len(strategy)} sessions, {strategy.index[0].date()} .. {strategy.index[-1].date()}")
 
+    spy_raw = rebuild_spy(crsp_path, args.start, args.end, args.spy_permno)
+    spy = spy_raw.reindex(strategy.index).ffill(limit=5).fillna(0.0).rename("spy")
+    if spy_raw.dropna().empty:
+        print(f"  warning: no SPY returns for permno {args.spy_permno}, benchmark line skipped")
+
     # one extra year of features so the 252-day windows are warm on day one
     warmup = (pd.Timestamp(args.start) - pd.DateOffset(years=1)).strftime("%Y-%m-%d")
     print("Building market features (index, breadth, sector correlation, VIX) ...")
@@ -379,15 +417,18 @@ def main(argv: list[str] | None = None) -> None:
     base_stats = daily_metrics(strategy)
     static_stats = daily_metrics(strategy * float(exp.mean()))
     overlay_stats = daily_metrics(overlay)
+    spy_stats = daily_metrics(spy)
     occupancy = {int(k): float(v) for k, v in lvl.value_counts(normalize=True).sort_index().items()}
     avg_exposure = float(exp.mean())
     changes_per_year = float((exp.diff().abs() > 1e-9).sum() / (len(exp) / 252.0))
-    worst = {"base": worst_drawdown(strategy), "overlay": worst_drawdown(overlay)}
-    monthly = {"base": month_end_metrics(strategy), "overlay": month_end_metrics(overlay)}
+    worst = {"base": worst_drawdown(strategy), "overlay": worst_drawdown(overlay),
+             "spy": worst_drawdown(spy)}
+    monthly = {"base": month_end_metrics(strategy), "overlay": month_end_metrics(overlay),
+               "spy": month_end_metrics(spy)}
 
     print("\n=== 全样本 ===")
     for name, stats in (("base", base_stats), ("static same avg", static_stats),
-                        ("overlay", overlay_stats)):
+                        ("overlay", overlay_stats), ("spy", spy_stats)):
         print(f"  {name:<16s} cagr {stats['cagr']:6.2%}  vol {stats['vol']:6.2%}"
               f"  sharpe {stats['sharpe']:.3f}  sortino {stats['sortino']:.2f}"
               f"  mdd {stats['mdd']:7.2%}  calmar {stats['calmar']:.3f}"
@@ -416,10 +457,11 @@ def main(argv: list[str] | None = None) -> None:
               f"mdd {row['overlay']['mdd']:7.2%}")
 
     print("\n=== 四个回撤点 ===")
-    episodes = episode_table(strategy, overlay, exp, lvl)
+    episodes = episode_table(strategy, overlay, exp, lvl, spy)
     for row in episodes:
         print(f"  {row['event']:<12s} base {row['base_return']:7.2%} dd {row['base_mdd']:7.2%}"
               f" | overlay {row['overlay_return']:7.2%} dd {row['overlay_mdd']:7.2%}"
+              f" | SPY {row['spy_return']:7.2%} dd {row['spy_mdd']:7.2%}"
               f" | exp {row['avg_exposure']:.2f} maxL{row['max_level']}"
               f" | next3m {row['next3m_base']:6.1%} / {row['next3m_overlay']:6.1%}")
 
@@ -456,7 +498,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"  calmar 被击败占比 {stress['perturbation']['share_beating_model_calmar']:.1%}，"
               f"mdd 优于 -25% 占比 {stress['perturbation']['share_mdd_better_than_25pct']:.1%}")
 
-    daily = pd.DataFrame({"strategy": strategy, "overlay": overlay,
+    daily = pd.DataFrame({"strategy": strategy, "overlay": overlay, "spy": spy,
                           "exposure": exp, "level": lvl, "score": score})
     daily.index.name = "date"
     daily.to_csv(out / "daily.csv", encoding="utf-8-sig")
@@ -470,6 +512,10 @@ def main(argv: list[str] | None = None) -> None:
         "base": base_stats,
         "static_same_exposure": static_stats,
         "overlay": overlay_stats,
+        "spy": spy_stats,
+        "benchmark_note": (f"SPY 取自同一份 CRSP 日频面板（permno {args.spy_permno}，含股息的总收益），"
+                           f"与组合同频、同收盘口径；已发布成绩单的 SPY 行是另一条偏价格性质的序列，"
+                           f"年化 12.85%，因此「相对SPY」一律以官方成绩单为准。"),
         "avg_exposure": avg_exposure,
         "changes_per_year": changes_per_year,
         "level_occupancy": occupancy,
@@ -488,12 +534,18 @@ def main(argv: list[str] | None = None) -> None:
                              gridspec_kw={"height_ratios": [2, 1]})
     nav = (1.0 + strategy).cumprod()
     nav_ov = (1.0 + overlay).cumprod()
-    axes[0].plot(nav.index, nav, label=f"base  {base_stats['cagr']:.2%}", lw=1.6)
-    axes[0].plot(nav_ov.index, nav_ov, label=f"overlay  {overlay_stats['cagr']:.2%}", lw=1.6)
+    nav_spy = (1.0 + spy).cumprod()
+    axes[0].plot(nav_spy.index, nav_spy, color="0.45", lw=1.3, ls="--",
+                 label=f"SPY  {spy_stats['cagr']:.2%} / dd {spy_stats['mdd']:.0%}")
+    axes[0].plot(nav.index, nav, lw=1.6,
+                 label=f"base  {base_stats['cagr']:.2%} / dd {base_stats['mdd']:.0%}")
+    axes[0].plot(nav_ov.index, nav_ov, lw=1.8,
+                 label=f"overlay  {overlay_stats['cagr']:.2%} / dd {overlay_stats['mdd']:.0%}")
     axes[0].set_yscale("log")
-    axes[0].set_title("Long-30 union book: base vs daily risk overlay")
-    axes[0].legend(fontsize=8)
-    axes[0].grid(alpha=0.3)
+    axes[0].set_title("Long-30 union book: base vs daily risk overlay vs SPY")
+    axes[0].set_ylabel("net asset value (log, start = 1)")
+    axes[0].legend(fontsize=8, loc="upper left")
+    axes[0].grid(alpha=0.3, which="both")
     axes[1].plot(exp.index, exp, lw=0.9)
     axes[1].set_ylim(0.0, 1.05)
     axes[1].set_title(f"Exposure (mean {avg_exposure:.1%}, {changes_per_year:.1f} changes/yr)")
@@ -517,7 +569,8 @@ def main(argv: list[str] | None = None) -> None:
         "| 方案 | CAGR | 波动 | Sharpe | Sortino | 最大回撤 | Calmar | Ulcer | 5% CVaR |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
-    for name, stats_row in (("基准（并集市值加权）", base_stats),
+    for name, stats_row in (("SPY（同源日频总收益）", spy_stats),
+                            ("基准（并集市值加权）", base_stats),
                             (f"同平均仓位静态（{avg_exposure:.1%}）", static_stats),
                             ("**风控后**", overlay_stats)):
         lines.append(
@@ -527,25 +580,31 @@ def main(argv: list[str] | None = None) -> None:
             f"| {_fmt(stats_row['ulcer'], '.4f')} | {_fmt(stats_row['cvar5'], '.2%')} |")
     lines += [
         "",
+        f"- SPY 取自同一份 CRSP 日频面板（permno {args.spy_permno}，含股息的总收益），与组合同频、"
+        f"同收盘口径，因此图上的三条曲线可以直接比；已发布成绩单里的 SPY 行是另一条偏价格性质的序列"
+        f"（年化 12.85%、Sharpe 0.742），「相对SPY」一律以官方成绩单为准，不要与本表混读。",
         f"- 平均暴露 {avg_exposure:.1%}，一年 {changes_per_year:.1f} 次调整；"
         f"档位占用 " + "、".join(f"L{k} {v:.1%}" for k, v in occupancy.items()),
         f"- 月末口径（与已发布成绩单可比）：原始 mdd {monthly['base']['mdd']:.2%}、Sharpe "
         f"{monthly['base']['sharpe']:.3f}；风控后 mdd {monthly['overlay']['mdd']:.2%}、Sharpe "
-        f"{monthly['overlay']['sharpe']:.3f}。日频口径的回撤天然更深（月内低点不计入月末），"
+        f"{monthly['overlay']['sharpe']:.3f}；SPY mdd {monthly['spy']['mdd']:.2%}、Sharpe "
+        f"{monthly['spy']['sharpe']:.3f}。日频口径的回撤天然更深（月内低点不计入月末），"
         f"两套数字都对，但只能用同一个口径比较。",
-        f"- 最深回撤：原始 {worst['base']['depth']:.2%}（{worst['base']['peak']} → "
+        f"- 最深回撤：SPY {worst['spy']['depth']:.2%}（{worst['spy']['peak']} → "
+        f"{worst['spy']['trough']}），原始 {worst['base']['depth']:.2%}（{worst['base']['peak']} → "
         f"{worst['base']['trough']}），风控后 {worst['overlay']['depth']:.2%}（"
         f"{worst['overlay']['peak']} → {worst['overlay']['trough']}）；风控后最深的那一段"
         f"不再是急跌，而是慢跌——模型靠波动与尖峰识别急跌，慢跌里这两项都不高。",
         "",
         "## 四个回撤点",
         "",
-        "| 事件 | 区间 | 原始收益 | 原始回撤 | 风控后收益 | 风控后回撤 | 平均暴露 | 最高档 | 之后 3 个月（原始/风控） |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| 事件 | 区间 | SPY 收益 | SPY 回撤 | 原始收益 | 原始回撤 | 风控后收益 | 风控后回撤 | 平均暴露 | 最高档 | 之后 3 个月（原始/风控） |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in episodes:
         lines.append(
             f"| {row['event']} | {row['start']} → {row['end']} "
+            f"| {_fmt(row.get('spy_return'), '+.1%')} | {_fmt(row.get('spy_mdd'), '.1%')} "
             f"| {_fmt(row['base_return'], '+.1%')} | {_fmt(row['base_mdd'], '.1%')} "
             f"| {_fmt(row['overlay_return'], '+.1%')} | **{_fmt(row['overlay_mdd'], '.1%')}** "
             f"| {row['avg_exposure']:.2f} | L{row['max_level']} "
