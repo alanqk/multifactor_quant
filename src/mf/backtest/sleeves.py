@@ -16,7 +16,7 @@ return stream is close-to-close daily, and one-way costs are charged on the
 rebalance session only.
 
 The finished union book is then capped by :mod:`mf.risk.limits` (single name
-8%, sector 30%, MCTR 45%).  Without it a cap-weighted sleeve hands one name
+10%, sector 30%, MCTR 45%).  Without it a cap-weighted sleeve hands one name
 whatever share its market cap implies, and a name that makes two lists adds the
 two slices -- the published book peaked at 31% in NVDA before the cap.
 """
@@ -197,7 +197,7 @@ def run_sleeve_book(
     price / liquidity mask.  Scores must already be PIT.
 
     The finished union book is passed through :func:`mf.risk.limits.apply_book_limits`
-    (single name 8%, sector 30%, MCTR 45%), because a name that makes two lists
+    (single name 10%, sector 30%, MCTR 45%), because a name that makes two lists
     and a cap-weighted sleeve otherwise concentrate the book far beyond what
     the composite path allows.  Pass ``book_limits=None`` for the uncapped
     construction; ``sector`` may be a PIT panel (indexed by date) or a static
