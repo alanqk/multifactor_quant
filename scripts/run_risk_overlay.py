@@ -32,6 +32,11 @@ import numpy as np
 import pandas as pd
 import pyarrow.parquet as pq
 
+# the chart labels are Chinese: pick whichever CJK face this machine has
+matplotlib.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "Noto Sans CJK SC",
+                                          "PingFang SC", "DejaVu Sans"]
+matplotlib.rcParams["axes.unicode_minus"] = False
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
@@ -530,26 +535,59 @@ def main(argv: list[str] | None = None) -> None:
     (out / "stats.json").write_text(json.dumps(stats, indent=2, ensure_ascii=False),
                                     encoding="utf-8")
 
-    fig, axes = plt.subplots(2, 1, figsize=(11, 7), sharex=True,
-                             gridspec_kw={"height_ratios": [2, 1]})
     nav = (1.0 + strategy).cumprod()
     nav_ov = (1.0 + overlay).cumprod()
     nav_spy = (1.0 + spy).cumprod()
-    axes[0].plot(nav_spy.index, nav_spy, color="0.45", lw=1.3, ls="--",
-                 label=f"SPY  {spy_stats['cagr']:.2%} / dd {spy_stats['mdd']:.0%}")
-    axes[0].plot(nav.index, nav, lw=1.6,
-                 label=f"base  {base_stats['cagr']:.2%} / dd {base_stats['mdd']:.0%}")
-    axes[0].plot(nav_ov.index, nav_ov, lw=1.8,
-                 label=f"overlay  {overlay_stats['cagr']:.2%} / dd {overlay_stats['mdd']:.0%}")
-    axes[0].set_yscale("log")
-    axes[0].set_title("Long-30 union book: base vs daily risk overlay vs SPY")
-    axes[0].set_ylabel("net asset value (log, start = 1)")
-    axes[0].legend(fontsize=8, loc="upper left")
-    axes[0].grid(alpha=0.3, which="both")
-    axes[1].plot(exp.index, exp, lw=0.9)
-    axes[1].set_ylim(0.0, 1.05)
-    axes[1].set_title(f"Exposure (mean {avg_exposure:.1%}, {changes_per_year:.1f} changes/yr)")
-    axes[1].grid(alpha=0.3)
+    dd_base = nav / nav.cummax() - 1.0
+    dd_ov = nav_ov / nav_ov.cummax() - 1.0
+    dd_spy = nav_spy / nav_spy.cummax() - 1.0
+
+    fig, axes = plt.subplots(3, 1, figsize=(11, 9.6), sharex=True,
+                             gridspec_kw={"height_ratios": [2.2, 1.1, 0.8]})
+    ax_nav, ax_dd, ax_exp = axes
+    ax_nav.plot(nav_spy.index, nav_spy, color="0.45", lw=1.2, ls="--",
+                label=f"SPY  {spy_stats['cagr']:.2%} / 回撤 {spy_stats['mdd']:.0%}")
+    ax_nav.plot(nav.index, nav, lw=1.5, color="#1f4e79",
+                label=f"无风控  {base_stats['cagr']:.2%} / 回撤 {base_stats['mdd']:.0%}")
+    ax_nav.plot(nav_ov.index, nav_ov, lw=1.8, color="#c1440e",
+                label=f"叠加风控  {overlay_stats['cagr']:.2%} / 回撤 {overlay_stats['mdd']:.0%}")
+    ax_nav.set_yscale("log")
+    ax_nav.set_ylabel("净值（对数，起点 = 1）")
+    ax_nav.set_title("三因子并集市值加权：无风控 / 叠加风控 / SPY")
+    ax_nav.legend(fontsize=8.5, loc="upper left")
+    ax_nav.grid(alpha=0.3, which="both")
+
+    ax_dd.plot(dd_spy.index, dd_spy, color="0.45", lw=1.1, ls="--", label="SPY")
+    ax_dd.plot(dd_base.index, dd_base, lw=1.4, color="#1f4e79",
+               label=f"无风控（最深 {base_stats['mdd']:.1%}）")
+    ax_dd.plot(dd_ov.index, dd_ov, lw=1.7, color="#c1440e",
+               label=f"叠加风控（最深 {overlay_stats['mdd']:.1%}）")
+    ax_dd.fill_between(dd_ov.index, dd_ov, 0.0, color="#c1440e", alpha=0.12)
+    ax_dd.set_ylabel("距前高")
+    ax_dd.set_title("回撤（水下曲线，各自距自己的前高）：红底是四次大跌，"
+                    "标注为窗口内 无风控 → 风控 的最深点")
+    ax_dd.legend(fontsize=8, loc="lower left")
+    ax_dd.grid(alpha=0.3)
+
+    for row in episodes:
+        a, b = pd.Timestamp(row["start"]), pd.Timestamp(row["end"])
+        for ax in axes:
+            ax.axvspan(a, b, color="#d62728", alpha=0.07, lw=0)
+        ax_nav.text(a + (b - a) / 2, 0.99, row["event"], rotation=90, ha="center", va="top",
+                    fontsize=7, color="#8b1a1a", transform=ax_nav.get_xaxis_transform())
+        # the label must describe the curve right above it, i.e. the running-max
+        # drawdown of each series inside the window -- not the window-reset
+        # figure in the table, which would contradict the panel for 2022
+        ax_dd.text(a + (b - a) / 2, 0.05,
+                   f"{dd_base.loc[a:b].min():.0%} → {dd_ov.loc[a:b].min():.0%}",
+                   ha="center", va="bottom", fontsize=6.5, color="#8b1a1a",
+                   transform=ax_dd.get_xaxis_transform())
+
+    ax_exp.plot(exp.index, exp, lw=0.9, color="#c1440e")
+    ax_exp.set_ylim(0.0, 1.05)
+    ax_exp.set_title(f"仓位（均值 {avg_exposure:.1%}，一年 {changes_per_year:.1f} 次调整；"
+                     f"L1–L4 只提示、L5 减到 40%、L6 清仓）")
+    ax_exp.grid(alpha=0.3)
     fig.tight_layout()
     fig.savefig(out / "equity_drawdown.png", dpi=120)
     plt.close(fig)
@@ -563,6 +601,13 @@ def main(argv: list[str] | None = None) -> None:
         f"- 执行：t 日收盘定暴露，t+1 生效；单边成本 {args.cost_bps:.0f} bps；5pp 死区；再入场下限 0.80",
         f"- 档位：ENTER {ENTER}，EXIT_GAP {EXIT_GAP:.2f}（加仓需连续 {ADD_DWELL} 日确认，"
         f"减仓 {CUT_DWELL} 日生效），只有 L6 带确认条件（L1-L4 提示、L5 减仓）；暴露上限 {CAPS}",
+        f"- 基准与风控后都是**税前毛收益**（策略每月调仓、不扣这笔换手成本）：官方成绩单扣了 "
+        f"10bp × 单边换手（月度换手 0.248 ≈ 2.5bp/月 ≈ 0.37pp/年），所以它的 24.04% 比本表的 "
+        f"24.47% 低 0.37pp，另 0.06pp 是年化分母（2514 个交易日 vs 12×10 个月）。两者逐月相关 "
+        f"0.999999，把成本加回官方序列后相关 1.0000——同一本书，只是成本口径不同。",
+        f"- 图（`equity_drawdown.png`）三联：上 = 三条净值（对数），中 = 水下曲线，下 = 仓位；"
+        f"红底是四次大跌窗口（" + "、".join(r["event"] for r in episodes) + "），"
+        f"中图在窗口内标注「无风控 → 风控」的回撤深度。",
         "",
         "## 全样本",
         "",
