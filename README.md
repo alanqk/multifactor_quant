@@ -90,7 +90,9 @@ python scripts/run_risk_overlay.py            # 写 reports/risk_overlay/，约 
 python scripts/run_risk_overlay.py --stress   # 追加 drop-one / 安慰剂 / 参数扰动
 ```
 
-产物：`reports/risk_overlay/daily.csv`（逐日分数、档位、仓位、三条净值）、`stats.json`、`summary.md`（全样本表、月末/日频两套口径、四个回撤点含 SPY 对照、领先时间、稳健性）、`equity_drawdown.png`（三联：三条对数净值 / 水下曲线 / 仓位，四次大跌用红底标出，并在窗口内标注「无风控 → 风控」的回撤深度）。完整推导、与「L1–L4 也减仓」政策的代价对比、以及局限见 `docs/2026-12-12_风控模型方案.md`。
+产物：`reports/risk_overlay/daily.csv`（逐日分数、档位、仓位、三条净值）、`stats.json`、`summary.md`（全样本表、月末/日频两套口径、四个回撤点含 SPY 对照、领先时间、稳健性）、`equity_drawdown.png`（三联：三条对数净值 / 水下曲线 / 仓位，四次大跌用红底标出，并在窗口内标注「无风控 → 风控」的回撤深度）。完整推导、与「L1–L4 也减仓」政策的代价对比、以及局限见 `docs/2026-12-12_风控模型方案.md`；近期更新与问答归档见 `docs/2026-12-17_风控更新与问答记录.md`。
+
+优化实验（17 个方案，同基准 / 同成本 / 同段样本）：`python scripts/run_risk_experiments.py`，结果与图在 `reports/risk_overlay/experiments/`（`summary.md`、`nav_all.png`、`nav_top.png`、`underwater_top.png`）；其中「恐慌抛售占比 + 两段减仓」把回撤从 -21.3% 压到 -19.7%、Calmar 从 1.02 升到 1.14，但尚属样本内候选、未接入生产模块。
 
 与看板里的「市场风险档位」不是同一个东西：看板那一栏由 `src/mf/regime.py` 用 30 只样本股等权指数算出，只做展示；这里的叠加用 1200 只股票的市值加权代理指数 + 广度 + 部门相关性，会真的乘到仓位上。
 
