@@ -94,6 +94,8 @@ python scripts/run_risk_overlay.py --stress   # 追加 drop-one / 安慰剂 / �
 
 优化实验（17 个方案，同基准 / 同成本 / 同段样本）：`python scripts/run_risk_experiments.py`，结果与图在 `reports/risk_overlay/experiments/`（`summary.md`、`nav_all.png`、`nav_top.png`、`underwater_top.png`）；其中「恐慌抛售占比 + 两段减仓」把回撤从 -21.3% 压到 -19.7%、Calmar 从 1.02 升到 1.14，但尚属样本内候选、未接入生产模块。
 
+扩展指标与候选验证（2026-12-18 ~ 20）：`scripts/download_market_extras.py` / `scripts/download_fred.py` / `scripts/download_alt_data.py` 下载 Cboe、财政部、FRED、OFR、EPU、GPR、CFTC、FINRA 等公开数据到 `data/market/`；`scripts/risk_research/exp_*.py` 测试了 53 个扩展指标并检验候选——宏观/信用/流动性/情绪类均无稳定增量，只有涨跌线 `adv_dec` 有效（M0+涨跌线 0.15：Calmar 1.146；涨跌线+两段减仓：1.162），二者通过 2022–2025 检验段、20/30bp 成本、去单一事件与参数/口径邻域，M15 在 2022–2025 检验段不通过；候选尚待安慰剂与块状 bootstrap，**生产仍为 M0**。记录见 `docs/2026-12-20_风控指标扩展与验证记录.md`。
+
 与看板里的「市场风险档位」不是同一个东西：看板那一栏由 `src/mf/regime.py` 用 30 只样本股等权指数算出，只做展示；这里的叠加用 1200 只股票的市值加权代理指数 + 广度 + 部门相关性，会真的乘到仓位上。
 
 ## 数据说明
